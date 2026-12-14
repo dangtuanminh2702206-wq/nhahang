@@ -1,23 +1,29 @@
-import { connection } from "next/server";
 import { getLiveFloors } from "@/lib/spaces-live";
 import type { Metadata } from "next";
+import SpacesPage from "../page";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AssetImage } from "@/components/asset-image";
 import { FloorPlan } from "@/components/floor-plan";
 import { floorScenes, restaurantMedia } from "@/data/media";
 import { getFloor, restaurantFloors } from "@/data/restaurant";
 import { resolveMedia } from "@/lib/media.server";
 
+const localPreview = process.env.NODE_ENV === "development" && process.env.LOCAL_TABLE_PREVIEW === "true";
+
 type FloorPageProps = { params: Promise<{ slug: string }> };
 export function generateStaticParams() { return restaurantFloors.map((floor) => ({ slug: floor.slug })); }
 export async function generateMetadata({ params }: FloorPageProps): Promise<Metadata> {
+  if (!localPreview) return { title: "Không gian" };
   const floor = getFloor((await params).slug);
   return floor ? { title: `Tầng ${floor.level} · ${floor.name}`, description: floor.description } : {};
 }
 
 export default async function FloorPage({ params }: FloorPageProps) {
-  if (process.env.NEXT_PUBLIC_STATIC_DEMO !== "true") await connection();
+  if (!localPreview) {
+    if (process.env.NEXT_PUBLIC_STATIC_DEMO === "true") return <SpacesPage />;
+    redirect("/spaces");
+  }
   const floors = await getLiveFloors();
   if (!floors) return <p role="alert">Chưa thể tải không gian. Vui lòng thử lại sau.</p>;
   const slug = (await params).slug;
@@ -31,7 +37,7 @@ export default async function FloorPage({ params }: FloorPageProps) {
         <div className="site-container floor-hero-grid">
           <div>
             <Link className="back-link" href="/spaces">← Tất cả không gian</Link>
-            <p className="eyebrow">Tầng {floor.level} · {floor.tables.length} bàn · {capacity} chỗ</p><h1>{floor.name}</h1>
+            <p className="eyebrow">Xem thử · Tầng {floor.level} · {floor.tables.length} bàn · {capacity} chỗ</p><h1>{floor.name}</h1>
             <p className="lead">{floor.description}</p>
             <ul className="feature-list">{floor.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           </div>
@@ -40,6 +46,7 @@ export default async function FloorPage({ params }: FloorPageProps) {
       </section>
       <div className="section">
         <div className="site-container">
+          <p className="mb-5 font-semibold">Dữ liệu xem thử, không phải sơ đồ bàn Thu Cúc</p>
           <FloorPlan floor={floor} />
           <section className="floor-details">
             <div>

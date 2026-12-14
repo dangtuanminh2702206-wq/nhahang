@@ -1,14 +1,41 @@
-import { getLiveFloors } from "@/lib/spaces-live";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ReservationPreview } from "@/components/reservation-preview";
-import { connection } from "next/server";
-import { bookingMutationsEnabled } from "@/lib/booking";
+import { siteConfig } from "@/config/site";
+
 export const metadata: Metadata = { title: "Đặt bàn" };
-export default async function ReservationPage() {
-  const demo = process.env.NEXT_PUBLIC_STATIC_DEMO === "true";
-  if (!demo) await connection();
-  const floors = await getLiveFloors();
-  const selectableFloors = floors?.filter(floor => floor.tables.length > 0);
-  if (!selectableFloors?.length) return <p role="alert">Chưa có không gian đặt bàn khả dụng. Vui lòng thử lại sau.</p>;
-  return <><section className="page-hero reservation-hero"><div className="site-container"><p className="eyebrow">Hẹn nhau ở Mộc Vị</p><h1>Một bàn ăn.<br /><em>Một cuộc gặp.</em></h1><p className="lead">Chọn thời gian, không gian và thử xem bàn phù hợp với cuộc gặp của bạn.</p></div></section><section className="section"><div className="site-container"><ReservationPreview floors={selectableFloors} demo={demo} mutationsEnabled={!demo && bookingMutationsEnabled()} /></div></section></>;
+
+export default function ReservationPage() {
+  // The current floor catalogue contains only the legacy demo layout.
+  const demo = process.env.NODE_ENV === "development" && process.env.LOCAL_TABLE_PREVIEW === "true";
+  return (
+    <>
+      <section className="page-hero reservation-hero">
+        <div className="site-container">
+          <p className="eyebrow">Nhà hàng sinh thái Thu Cúc</p>
+          <h1>Đặt bàn <em>tại Thu Cúc</em></h1>
+          {demo ? (
+            <p className="lead">Chọn ngày, giờ đến và số khách để xem cách chọn bàn trên sơ đồ mẫu.</p>
+          ) : (
+            <>
+              <p className="lead">
+                Sơ đồ bàn Thu Cúc đang được xác minh. Vui lòng gọi nhà hàng để chọn khu vực và xác nhận giờ đến.
+              </p>
+              <div className="action-row mt-8">
+                <a className="button button-primary" href={`tel:${siteConfig.hotline.replaceAll(" ", "")}`}>
+                  Gọi {siteConfig.hotline}
+                </a>
+                <Link className="button button-secondary" href="/spaces">Xem không gian</Link>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+      {demo && (
+        <section className="section">
+          <div className="site-container"><ReservationPreview demo mutationsEnabled={false} /></div>
+        </section>
+      )}
+    </>
+  );
 }

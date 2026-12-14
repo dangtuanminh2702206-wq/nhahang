@@ -30,6 +30,7 @@ export type RestaurantFloor = {
 };
 
 export type MenuCategoryId =
+  | `tc-${string}`
   | "starters"
   | "specialties"
   | "mains"
@@ -38,6 +39,7 @@ export type MenuCategoryId =
   | "drinks";
 
 export type MenuItem = {
+  unit?: "đĩa" | "con" | "bát" | "nồi";
   imagePath?: string | null;
   code: string;
   category: MenuCategoryId;

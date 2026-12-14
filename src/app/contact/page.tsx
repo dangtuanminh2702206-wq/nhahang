@@ -1,10 +1,45 @@
-import { ServiceHours } from "@/components/service-hours";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { AssetImage } from "@/components/asset-image";
-import { spacesHeroMedia } from "@/data/media";
-import { resolveMedia } from "@/lib/media.server";
+import { siteConfig } from "@/config/site";
+
 export const metadata: Metadata = { title: "Liên hệ" };
+
 export default function ContactPage() {
-  return <><section className="page-hero"><div className="site-container"><p className="eyebrow">Ghé Mộc Vị</p><h1>Hẹn nhau,<br /><em>qua một bữa ăn.</em></h1></div></section><section className="section"><div className="site-container contact-grid"><figure><AssetImage asset={resolveMedia(spacesHeroMedia)} label="Mặt tiền Mộc Vị" sizes="(max-width: 704px) calc(100vw - 40px), 55vw" eager /></figure><div className="contact-details"><h2>Thông tin ghé thăm</h2><dl><div><dt>Giờ mở cửa</dt><dd><ServiceHours /></dd></div><div><dt>Địa chỉ</dt><dd>Chưa cung cấp</dd></div><div><dt>Điện thoại / Email</dt><dd>Chưa cung cấp</dd></div></dl><Link className="button button-primary" href="/reservation">Đặt bàn</Link></div></div></section></>;
+  return (
+    <section className="site-container contact-grid py-10 md:py-16">
+      <div className="contact-details">
+        <p className="eyebrow mb-4">Liên hệ</p>
+        <h1>Ghé <em>Thu Cúc</em></h1>
+        <dl>
+          <div>
+            <dt>Địa chỉ</dt>
+            <dd>{siteConfig.address}</dd>
+          </div>
+          <div>
+            <dt>Giờ mở cửa</dt>
+            <dd>{siteConfig.hours}</dd>
+          </div>
+          <div>
+            <dt>Điện thoại</dt>
+            <dd>
+              <a className="text-link" href={`tel:${siteConfig.hotline.replaceAll(" ", "")}`}>
+                {siteConfig.hotline}
+              </a>
+            </dd>
+          </div>
+        </dl>
+        <Link className="button button-primary" href="/reservation">Đặt bàn</Link>
+      </div>
+      <Image
+        src={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/images/restaurant/thu-cuc-gate.jpg"}
+        alt="Biển hiệu Nhà hàng sinh thái Thu Cúc bên lối đi ra sông"
+        className="w-full h-auto max-h-[38rem] object-cover"
+        width={1536}
+        height={2048}
+        unoptimized
+        preload
+      />
+    </section>
+  );
 }

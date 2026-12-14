@@ -1,0 +1,42 @@
+.hero {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  color: #203e32;
+  background: #f7f4eb;
+}
+.copy {
+  align-self: center;
+  padding: clamp(3rem, 7vw, 8rem) 3vw clamp(3rem, 7vw, 8rem) max(5vw, (100vw - 80rem) / 2);
+}
+.copy h1 {
+  margin-block: 1.6rem;
+  font-size: clamp(3.6rem, 6.7vw, 7rem);
+  line-height: 1.03;
+  letter-spacing: -.04em;
+}
+.copy em {
+  display: block;
+  margin-top: .5rem;
+  font-size: .65em;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  color: #845431;
+}
+.lead { max-width: 39ch; font-size: 1.1rem; margin-bottom: 2rem; }
+.photo { position: relative; min-height: clamp(33rem, 44vw, 47rem); }
+.photo img { object-fit: cover; object-position: 50% 48%; }
+.spaces { padding-block: clamp(3rem, 5vw, 5rem); background: #203e32; color: #fff9ed; }
+.spaces h2 { font-size: clamp(2rem, 3vw, 3rem); margin-bottom: 2rem; }
+.areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4vw; }
+.areas article { border-top: 1px solid #cbb38380; padding-top: 1.2rem; }
+.areas h3 { color: #f5d69d; margin-bottom: .65rem; }
+.areas p { max-width: 38ch; }
+@media (max-width: 850px) {
+  .hero, .areas { grid-template-columns: 1fr; }
+  .copy { padding: 2.5rem 5vw; }
+  .copy h1 { margin-block: 1rem; font-size: clamp(2.8rem, 11.8vw, 4.8rem); }
+  .lead { font-size: 1rem; margin-bottom: 1.35rem; }
+  .copy a { padding-inline: .9rem; font-size: .95rem; }
+  .photo { min-height: 0; aspect-ratio: 1.13; max-height: 28rem; }
+  .areas { gap: 1.6rem; }
+}
