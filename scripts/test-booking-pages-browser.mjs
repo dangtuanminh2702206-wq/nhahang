@@ -162,7 +162,10 @@ try {
       }
       if (route === 'spaces/') {
         for (const area of ['Chòi ven sông', 'Sàn gỗ', 'Nhà kính', 'C01–C10', 'S01–S10', 'N01–N10']) assert.ok(content.includes(area));
-        assert.equal(await evaluate('document.querySelectorAll("main img").length'), 0);
+        await evaluate('Promise.all([...document.querySelectorAll("main img")].map(img => { img.loading = "eager"; return img.decode(); }))');
+        const photos = await evaluate('[...document.querySelectorAll("main img")].map(img => [img.getAttribute("src"), img.naturalWidth, img.naturalHeight, img.closest("a")?.href === img.src])');
+        assert.deepEqual(photos, ['choi', 'san-go', 'nha-kinh-ngoai'].map(name => ['/nhahang/images/restaurant/thu-cuc-' + name + '.webp', 1536, 1024, true]));
+        assert.doesNotMatch(content, /Ảnh minh họa phục dựng/);
       }
       if (route === 'contact/' || route.startsWith('reservation')) {
         assert.equal(await evaluate('document.querySelector("main a[href^=tel]")?.getAttribute("href")'), 'tel:0988178118');

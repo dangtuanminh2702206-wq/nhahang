@@ -5,9 +5,6 @@ import styles from "./spaces.module.css";
 
 export const metadata: Metadata = { title: "Không gian" };
 
-// Survey previews must stay local until third-party image rights are cleared.
-const previewPhotos = process.env.NODE_ENV === "development" && process.env.LOCAL_SPACE_PHOTOS === "true";
-
 const areas = [
   {
     name: "Chòi ven sông",
@@ -24,7 +21,6 @@ const areas = [
   {
     name: "Nhà kính",
     photo: { file: "thu-cuc-nha-kinh-ngoai.webp", alt: "Nhà kính mái ngói đỏ nhìn từ lối đi trong vườn", width: 1536, height: 1024 },
-    interior: "thu-cuc-nha-kinh.webp",
     codes: "N01–N10",
     description: "Phòng riêng cho những buổi gặp mặt cần sự riêng tư. Khu vực không hút thuốc.",
   },
@@ -40,36 +36,24 @@ export default function SpacesPage() {
         <div className={styles.areas}>
           {areas.map(area => (
             <article key={area.codes}>
-              {previewPhotos && (
-                <figure>
-                  <a
-                    className={styles.photo}
-                    href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/restaurant/${area.photo.file}`}
-                    aria-label={`Xem ảnh lớn khu ${area.name}`}
-                  >
-                    <Image
-                      src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/restaurant/${area.photo.file}`}
-                      alt={area.photo.alt}
-                      width={area.photo.width}
-                      height={area.photo.height}
-                      loading="lazy"
-                      unoptimized
-                    />
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <figcaption>Ảnh minh họa phục dựng</figcaption>
-                </figure>
-              )}
+              <a
+                className={styles.photo}
+                href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/restaurant/${area.photo.file}`}
+                aria-label={`Xem ảnh lớn khu ${area.name}`}
+              >
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/restaurant/${area.photo.file}`}
+                  alt={area.photo.alt}
+                  width={area.photo.width}
+                  height={area.photo.height}
+                  loading="lazy"
+                  unoptimized
+                />
+                <span aria-hidden="true">↗</span>
+              </a>
               <h2>{area.name}</h2>
               <p>{area.description}</p>
-              <p className={styles.codes}>
-                Mã bàn {area.codes}
-                {previewPhotos && area.interior && (
-                  <a className="ml-3 inline-block underline underline-offset-4" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/images/restaurant/" + area.interior}>
-                    Xem bên trong
-                  </a>
-                )}
-              </p>
+              <p className={styles.codes}>Mã bàn {area.codes}</p>
             </article>
           ))}
         </div>

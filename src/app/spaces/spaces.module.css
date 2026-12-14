@@ -33,12 +33,10 @@
   .codes { border: 0; padding: 0; color: #f5d69d; }
 }
 
-.areas figure { margin-top: calc(-1 * var(--inset)); }
-.areas figcaption { font-size: .875rem; }
 .photo {
   display: block;
   position: relative;
-  margin: 0 calc(-1 * var(--inset)) .6rem;
+  margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) .6rem;
   aspect-ratio: 16 / 10;
   cursor: zoom-in;
 }

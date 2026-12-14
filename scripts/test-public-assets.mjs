@@ -31,8 +31,17 @@ assert.equal(dishes.length, 30);
 assert.equal(combos.length, 4);
 assert.equal(new Set(assets.map(asset => asset.path)).size, 50, 'Unique canonical paths');
 const files = (await readdir('public/images', { recursive: true })).filter(file => file.endsWith('.webp'));
-assert.equal(files.length, 50, 'No extra or missing canonical WebP');
-assert.deepEqual(files.map(file => `/images/${file.replaceAll('\\', '/')}`).sort(), assets.map(asset => asset.path).sort());
+const spacePhotos = ['choi', 'san-go', 'nha-kinh-ngoai'].map(name => path.join('restaurant', 'thu-cuc-' + name + '.webp'));
+for (const file of spacePhotos) {
+  const image = sharp(path.join('public/images', file));
+  const { format, width, height } = await image.metadata();
+  assert.deepEqual([format, width, height], ['webp', 1536, 1024]);
+  await image.stats();
+  if (process.env.PUBLIC_CHECK_PAGES === 'true') assert.ok((await stat(path.join('.next-pages/images', file))).size > 0);
+}
+const canonical = files.filter(file => !spacePhotos.includes(file));
+assert.equal(canonical.length, 50, 'No extra or missing canonical WebP');
+assert.deepEqual(canonical.map(file => `/images/${file.replaceAll('\\', '/')}`).sort(), assets.map(asset => asset.path).sort());
 for (const asset of assets) {
   const filename = path.join('public', asset.path);
   assert.ok((await stat(filename)).size > 0, asset.path);
