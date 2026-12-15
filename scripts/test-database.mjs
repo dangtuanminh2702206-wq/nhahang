@@ -129,6 +129,10 @@ try {
   assert.deepEqual(tables.map(t=>t.capacity),[2,2,4,4]);
   start = (await admin.query("select ((current_date + 2) + time '12:00') at time zone 'Asia/Ho_Chi_Minh' as t")).rows[0].t;
   const left = await connect(), right = await connect();
+  if (process.env.TEST_THU_CUC_SHIFT === 'true') {
+    const { testThuCucShift } = await import('./test-thu-cuc-shift-database.mjs');
+    await testThuCucShift({ admin, left, right, actor, check, compete, A, B, S, D, start });
+  } else {
   const original = args();
   const created = (await actor(left,A,c => book(c,original))).rows[0];
   await check('retry returns original; changed payload fails', async () => {
@@ -641,6 +645,7 @@ try {
   await testComboDatabase({ admin, left, right, actor, check, compete, A, S, D });
   await testOrderDatabase({ admin, left, right, actor, check, compete, A, B, S, D, tables, start, clearBookings });
   await testBookingDeletionDatabase({ admin, left, right, actor, check, compete, A, S, D, tables, start, clearBookings });
+  }
   console.log(`${passed} database checks passed. Supabase Auth/JWT integration requires separate validation.`);
 } finally {
   await Promise.allSettled(clients.map(c=>c.end()));

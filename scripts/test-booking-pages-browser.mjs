@@ -161,10 +161,11 @@ try {
         assert.ok(await evaluate('document.querySelector("main img").src.endsWith("/thu-cuc-gate.jpg")'));
       }
       if (route === 'spaces/') {
-        for (const area of ['Chòi ven sông', 'Sàn gỗ', 'Nhà kính', 'C01–C10', 'S01–S10', 'N01–N10']) assert.ok(content.includes(area));
+        for (const area of ['Chòi ven sông', 'Sàn gỗ', 'Nhà kính', 'C01–C06', 'S01–S18', 'N01–N06']) assert.ok(content.includes(area));
         await evaluate('Promise.all([...document.querySelectorAll("main img")].map(img => { img.loading = "eager"; return img.decode(); }))');
-        const photos = await evaluate('[...document.querySelectorAll("main img")].map(img => [img.getAttribute("src"), img.naturalWidth, img.naturalHeight, img.closest("a")?.href === img.src])');
+        const photos = await evaluate('[...document.querySelectorAll("main article img")].map(img => [img.getAttribute("src"), img.naturalWidth, img.naturalHeight, img.closest("a")?.href === img.src])');
         assert.deepEqual(photos, ['choi', 'san-go', 'nha-kinh-ngoai'].map(name => ['/nhahang/images/restaurant/thu-cuc-' + name + '.webp', 1536, 1024, true]));
+        assert.ok(await evaluate('Array.from(document.images).some(img => img.src.endsWith("/nhahang/thu-cuc-plans/tong-the.webp") && img.naturalWidth === 1400)'));
         assert.doesNotMatch(content, /Ảnh minh họa phục dựng/);
       }
       if (route === 'contact/' || route.startsWith('reservation')) {
@@ -184,6 +185,32 @@ try {
     await navigate('/nhahang/spaces/floor-' + n + '/');
     assert.ok(await evaluate('document.querySelector("main").innerText.includes("Chòi ven sông") && !document.querySelector(".floor-plan-section")'));
   }
+  await navigate('/nhahang/spaces/');
+  const expectedPlans = [
+    ['Chòi lá', 'choi-la', 'C', 1, 6],
+    ['Sàn gỗ · Nền gạch', 'san-go-nen-gach', 'S', 1, 12],
+    ['Sàn gỗ · Nền gỗ', 'san-go-nen-go', 'S', 13, 6],
+    ['Nhà kính', 'nha-kinh', 'N', 1, 6],
+  ];
+  for (const [label, image, prefix, start, count] of expectedPlans) {
+    const region = 'document.querySelector("[role=region]")';
+    await evaluate(`[...document.querySelectorAll('main button')].find(button => button.textContent === ${JSON.stringify(label)})?.click()`);
+    await waitFor(`${region}?.getAttribute('aria-label') === ${JSON.stringify(label)}`, label);
+    const codes = await evaluate(`[...${region}.querySelectorAll('button')].map(button => button.textContent)`);
+    assert.deepEqual(codes, Array.from({ length: count }, (_, i) => prefix + String(start + i).padStart(2, '0')));
+    const metadata = await evaluate(`(async () => {
+      const img = ${region}.querySelector('img');
+      img.loading = 'eager';
+      await img.decode();
+      return [img.getAttribute('src'), img.naturalWidth, img.naturalHeight];
+    })()`);
+    assert.deepEqual(metadata, ['/nhahang/thu-cuc-plans/' + image + '.webp', 1400, 788]);
+  }
+  await navigate('/nhahang/reservation/?ban=N06');
+  await waitFor('document.querySelector("[role=status]")?.textContent.includes("Bàn N06")', 'valid table reference');
+  assert.equal(await evaluate('document.querySelector("main a[href^=tel]")?.getAttribute("href")'), 'tel:0988178118');
+  await navigate('/nhahang/reservation/?ban=T2-B07');
+  await waitFor('document.querySelector("[role=region]")?.getAttribute("aria-label") === "Tổng thể nhà hàng"', 'unknown table reference');
   assert.equal(requests.some(r => r.method === 'POST' || r.url.includes('/api/bookings')), false);
   assert.deepEqual(sameOriginFailures, []);
   assert.deepEqual(runtimeErrors, []);

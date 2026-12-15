@@ -14,6 +14,21 @@ async function load(path, modules, globals = {}) {
   } });
   return exports;
 }
+const originEnv = { NEXT_PUBLIC_SITE_URL: "https://moc-vi-restaurant.vercel.app" };
+const { getApplicationOrigin } = await load('src/lib/supabase/origin.ts', { 'server-only': {} }, { process: { env: originEnv } });
+const requestAt = host => ({
+  headers: { get: key => key === 'host' ? host : 'https://unrelated.invalid' },
+  nextUrl: new URL('http://localhost/'),
+});
+assert.equal(getApplicationOrigin(requestAt('thu-cuc-restaurant.vercel.app')), 'https://thu-cuc-restaurant.vercel.app');
+assert.equal(getApplicationOrigin(requestAt('moc-vi-restaurant.vercel.app')), 'https://moc-vi-restaurant.vercel.app');
+assert.equal(getApplicationOrigin(requestAt('thu-cuc-restaurant.vercel.app.unrelated.invalid')), 'https://moc-vi-restaurant.vercel.app');
+originEnv.NEXT_PUBLIC_SITE_URL = 'http://127.0.0.1:3000';
+assert.equal(getApplicationOrigin(requestAt('thu-cuc-restaurant.vercel.app')), 'http://127.0.0.1:3000');
+delete originEnv.NEXT_PUBLIC_SITE_URL;
+assert.equal(getApplicationOrigin(requestAt('127.0.0.1:3000')), 'http://127.0.0.1:3000');
+console.log('PASS trusted Vercel aliases and loopback origin.');
+
 let configured = true;
 let user = { id: 'customer-qa', email_confirmed_at: 'confirmed', user_metadata: { role: 'admin' } };
 let profile = { id: user.id, full_name: 'QA', phone: null, role: 'customer', is_active: true };

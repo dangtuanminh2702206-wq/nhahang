@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
+import { isThuCucLocalDatabase } from "@/lib/thu-cuc-reservation-live";
+import { getPublicCatalogue } from "@/lib/menu-live";
 
 import { ThuCucHighlights } from "@/components/thu-cuc-menu";
+import type { MenuCombo, MenuItem } from "@/data/restaurant";
 import { thuCucCombo, thuCucDishes } from "@/data/thu-cuc";
 import styles from "./home.module.css";
 
@@ -11,8 +15,21 @@ const spaces = [
   { name: "Nhà kính", description: "Phòng riêng cho những cuộc trò chuyện thân tình. Khu vực không hút thuốc." },
 ];
 
-export default function Home() {
-  const featured = thuCucDishes.filter(item => item.featured).slice(0, 3);
+export default async function Home() {
+  let items: readonly MenuItem[] = thuCucDishes;
+  let combos: readonly MenuCombo[] = [thuCucCombo];
+  if (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_STATIC_DEMO !== "true" && isThuCucLocalDatabase()) {
+    await connection();
+    const catalogue = await getPublicCatalogue();
+    if (catalogue.thuCuc && catalogue.live.mode === "live") {
+      items = catalogue.live.items;
+      combos = catalogue.combos.items;
+    } else if (catalogue.live.mode === "error") {
+      items = [];
+      combos = [];
+    }
+  }
+  const featured = items.filter(item => item.featured).slice(0, 3);
 
   return (
     <>
@@ -44,7 +61,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <ThuCucHighlights items={featured} combos={[thuCucCombo]} />
+      <ThuCucHighlights items={featured} combos={combos} />
     </>
   );
 }

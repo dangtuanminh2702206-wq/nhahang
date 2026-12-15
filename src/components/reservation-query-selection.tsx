@@ -2,16 +2,16 @@
 
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import type { RestaurantFloor } from "@/data/restaurant";
+import type { ReservationArea } from "@/lib/thu-cuc-reservation-layout";
 import { resolveReservationSelection } from "@/lib/reservation-selection";
 
 export function ReservationQuerySelection({ floors, onSelect }: {
-  floors: readonly RestaurantFloor[];
+  floors: readonly ReservationArea[];
   onSelect: (selection: { floorSlug: string; tableCode: string }) => void;
 }) {
   const searchParams = useSearchParams();
-  const requestedFloor = searchParams.get("floor");
-  const requestedTable = searchParams.get("table");
+  const requestedTable = searchParams.get("table") ?? searchParams.get("ban");
+  const requestedFloor = searchParams.get("floor") ?? floors.find(area => area.tables.some(table => table.code === requestedTable))?.slug ?? null;
 
   useEffect(() => {
     const selection = resolveReservationSelection(floors, requestedFloor, requestedTable);

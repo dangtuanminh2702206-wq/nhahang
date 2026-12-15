@@ -29,8 +29,11 @@ assert.equal(label.floorLabel(1, 'Mộc Gia'), 'Tầng 1 · Mộc Gia');
 assert.equal(label.floorLabel(1, 'Tầng 1 · Mộc Gia'), 'Tầng 1 · Mộc Gia');
 assert.equal(label.floorLabel(2, 'Khu họp mặt'), 'Tầng 2 · Khu họp mặt');
 
+const plans = await load('src/data/thu-cuc-plans.ts');
+const layouts = await load('src/lib/thu-cuc-reservation-layout.ts', { '@/data/thu-cuc-plans': plans });
+const groups = await load('src/lib/staff-table-groups.ts', { '@/data/restaurant': data, '@/lib/thu-cuc-reservation-layout': layouts });
 const staff = harness();
-const board = await load('src/components/staff-table-board.tsx', { ...staff.modules, '@/components/floor-plan': { FloorPlan: 'FloorPlan' }, '@/data/restaurant': data });
+const board = await load('src/components/staff-table-board.tsx', { ...staff.modules, '@/components/floor-plan': { FloorPlan: 'FloorPlan' }, '@/lib/staff-table-groups': groups });
 const live = [{ id: 'fixture', code: 'T1-B01', capacity: 3, description: 'Live description', status: 'available', is_active: true },
   { id: 'hidden', code: 'T1-B02', capacity: 2, description: 'Hidden', status: 'available', is_active: false }];
 const floor = nodes(board.StaffTableBoard({ initialTables: live })).find(n => n.type === 'FloorPlan').props.floor;
@@ -39,29 +42,60 @@ assert.equal(floor.tables[0].planX, data.restaurantFloors[0].tables[0].planX);
 staff.reset();
 assert.equal(nodes(board.StaffTableBoard({ initialTables: [] })).find(n => n.type === 'FloorPlan').props.floor.tables.length, 0);
 
+staff.unmount();
+const thuCucBoard = nodes(board.StaffTableBoard({ initialTables: [
+  { id: 'glass', code: 'N04', capacity: 6, description: 'Nhà kính', status: 'cleaning', is_active: true },
+  { id: 'hidden', code: 'N05', capacity: 6, description: 'Inactive', status: 'available', is_active: false },
+] }));
+assert(thuCucBoard.some(node => node.type === 'button' && node.props.children === 'Nhà kính'));
+assert(thuCucBoard.some(node => node.type === 'button' && node.props.children === 'Đã dọn xong'));
+assert(!JSON.stringify(thuCucBoard).includes('N05'));
+assert.deepEqual(Array.from(groups.staffTableGroups([{ code: 'C02' }, { code: 'S16' }, { code: 'N06' }]), group => group.value), ['tc-choi','tc-san-go','tc-nha-kinh']);
+
 const h = harness(); let payload;
-const panel = await load('src/components/customer-order-panel.tsx', { ...h.modules, '@/lib/order-shared': { orderStatusLabel: s => s } },
+const thuCuc = await load('src/data/thu-cuc.ts');
+const panel = await load('src/components/customer-order-panel.tsx', { ...h.modules, '@/data/thu-cuc': thuCuc, '@/lib/order-shared': { orderStatusLabel: s => s } },
   { crypto: { randomUUID: () => 'fixture-key' }, fetch: async (_url, options) => { payload = JSON.parse(options.body); return { ok: true, json: async () => ({ order: { status: 'pending' } }) }; } });
 const snapshot = (version, quantity) => ({ id: 'order', version, status: 'pending', total_amount: quantity * 89000, history: [],
   items: [{ id: 'line', item_type: 'dish', item_code: 'MV-KV01', item_name: 'Fixture', quantity, unit_price: 89000, line_total: quantity * 89000 }] });
 const props = { bookingId: 'booking', bookingStatus: 'confirmed', enabled: true, catalogue: [{ kind: 'dish', code: 'MV-KV01', name: 'Fixture', price: 89000, available: true }] };
 const v1 = panel.CustomerOrderPanel({ ...props, initialOrder: snapshot(1, 1) });
 let tree = v1.type(v1.props);
-nodes(tree).find(n => n.type === 'input').props.onChange({ target: { value: '3' } });
+nodes(tree).find(n => n.type === 'input' && n.props.type === 'number').props.onChange({ target: { value: '3' } });
 h.reset(); tree = v1.type(v1.props);
-assert.equal(nodes(tree).find(n => n.type === 'input').props.value, 3, 'Unchanged version retains edits');
+assert.equal(nodes(tree).find(n => n.type === 'input' && n.props.type === 'number').props.value, 3, 'Unchanged version retains edits');
 const v2 = panel.CustomerOrderPanel({ ...props, initialOrder: snapshot(2, 2) });
 assert.notEqual(v1.key, v2.key, 'New server version must remount the draft');
 h.unmount(); tree = v2.type(v2.props);
-assert.equal(nodes(tree).find(n => n.type === 'input').props.value, 2);
+assert.equal(nodes(tree).find(n => n.type === 'input' && n.props.type === 'number').props.value, 2);
 await nodes(tree).find(n => n.type === 'button' && n.props.children === 'Cập nhật đơn món').props.onClick();
 assert.equal(payload.expectedVersion, 2); assert.equal(payload.items[0].quantity, 2);
 const newBooking = panel.CustomerOrderPanel({ ...props, bookingId: 'other-booking', initialOrder: null });
 assert.notEqual(v2.key, newBooking.key);
 
+h.unmount();
+const newOrder = panel.CustomerOrderPanel({ ...props, initialOrder: null,
+  catalogue: thuCuc.thuCucDishes.map(d => ({ ...d, kind: 'dish' })) });
+function renderOrder() {
+  h.reset();
+  return nodes(newOrder.type(newOrder.props));
+}
+function searchOrder(value) {
+  renderOrder().find(n => n.props.type === 'search').props.onChange({ target: { value } });
+}
+searchOrder('lau ga');
+const results = renderOrder().filter(n => n.props.type === 'number');
+assert.equal(results.length, 1);
+assert.equal(results[0].props['aria-label'], 'Số lượng Lẩu gà');
+results[0].props.onChange({target: {value:'2'}});
+searchOrder('dau ran');
+assert.equal(renderOrder().find(n => n.props.type === 'number').props['aria-label'], 'Số lượng Đậu rán');
+await renderOrder().find(n => n.type === 'button' && n.props.children === 'Gửi đơn món').props.onClick();
+assert.deepEqual(payload.items, [{ kind: 'dish', code: 'MV-TC-LA02', quantity: 2 }], 'Search keeps selected quantities');
+
 const reservation = harness();
 const preview = await load('src/components/reservation-preview.tsx', { ...reservation.modules, '@/components/floor-plan': { FloorPlan: 'FloorPlan' },
-  '@/components/reservation-query-selection': { ReservationQuerySelection: 'QuerySelection' }, '@/data/restaurant': data, '@/lib/floor-label': label });
+  '@/components/thu-cuc-booking-map': { ThuCucBookingMap: 'ThuCucBookingMap' }, '@/components/reservation-query-selection': { ReservationQuerySelection: 'QuerySelection' }, '@/data/restaurant': data, '@/lib/floor-label': label });
 const liveFloors = data.restaurantFloors.map(f => ({ ...f, name: `Tầng ${f.level} · ${f.name}` }));
 const liveTree = preview.ReservationPreview({ demo: false, mutationsEnabled: true, floors: liveFloors });
 assert(!JSON.stringify(liveTree).includes('Dữ liệu thử')); assert(!JSON.stringify(liveTree).includes('Khách demo'));

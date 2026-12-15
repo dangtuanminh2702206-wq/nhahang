@@ -3,7 +3,10 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { OrderCatalogueItem, OrderView } from "@/lib/order-shared";
+import { normalizeMenuText, thuCucDishes } from "@/data/thu-cuc";
 import { orderStatusLabel } from "@/lib/order-shared";
+
+const menuUnits = new Map(thuCucDishes.map(item => [item.code, item.unit]));
 
 type Props = { bookingId: string; bookingStatus: string; initialOrder: OrderView | null; catalogue: OrderCatalogueItem[]; enabled: boolean };
 function formatVnd(value: number) { return new Intl.NumberFormat("vi-VN").format(value) + "đ"; }
@@ -18,6 +21,9 @@ function CustomerOrderDraft({ bookingId, bookingStatus, initialOrder, catalogue,
   const router = useRouter();
   const attempt = useRef<{ payload: string; requestId: string } | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>(() => Object.fromEntries((initialOrder?.items ?? []).map((item) => [`${item.item_type}:${item.item_code}`, item.quantity])));
+  const [query, setQuery] = useState("");
+  const term = normalizeMenuText(query);
+  const visibleItems = term ? catalogue.filter(item => normalizeMenuText(item.name).includes(term)) : catalogue;
   const order = initialOrder;
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,14 +62,24 @@ function CustomerOrderDraft({ bookingId, bookingStatus, initialOrder, catalogue,
   if (!["confirmed", "checked_in"].includes(bookingStatus) && !order) return <section className="order-section" aria-labelledby="order-title"><p className="eyebrow">Đặt món tại bàn</p><h2 id="order-title">Chờ nhà hàng xác nhận booking.</h2><p className="small-note">Bạn có thể gửi món sau khi booking được xác nhận.</p></section>;
 
   return <section className="order-section" aria-labelledby="order-title">
-    <div className="booking-section-heading"><div><p className="eyebrow">Đặt món tại bàn</p><h2 id="order-title">Chọn món trước giờ dùng bữa.</h2></div><p className="section-note">Không quản lý tồn kho. Số lượng chỉ cần là số nguyên dương.</p></div>
+    <div className="booking-section-heading"><div><p className="eyebrow">Đặt món tại bàn</p><h2 id="order-title">Chọn món trước giờ dùng bữa.</h2></div><p className="section-note">Nhập số lượng cho từng món. Đặt về 0 để bỏ món đã chọn.</p></div>
     {order && <div className="order-status-line"><span>Trạng thái: <strong className={`status status-${order.status}`}>{orderStatusLabel(order.status)}</strong></span><span>Tổng dự kiến: <strong>{formatVnd(order.total_amount)}</strong></span></div>}
-    {order && <ul className="order-line-list" aria-label="Món đã gửi">{order.items.map((item) => <li key={item.id}><span>{item.quantity} × {item.item_name}<small>{formatVnd(item.unit_price)} / {item.item_type === "combo" ? "combo" : "món"}</small></span><strong>{formatVnd(item.line_total)}</strong></li>)}</ul>}
+    {order && <ul className="order-line-list" aria-label="Món đã gửi">{order.items.map((item) => <li key={item.id}><span>{item.quantity} × {item.item_name}<small>{formatVnd(item.unit_price)} / {item.item_type === "combo" ? "combo" : menuUnits.get(item.item_code) ?? "món"}</small></span><strong>{formatVnd(item.line_total)}</strong></li>)}</ul>}
     {order && <ol className="order-history" aria-label="Lịch sử đơn món">{order.history.map((event) => <li key={event.id}><span>{orderStatusLabel(event.to_status)}</span>{event.reason && <small>{event.reason}</small>}</li>)}</ol>}
     {(canCreate || editable) && <fieldset className="order-catalogue" disabled={busy}>
       <legend>{editable ? "Cập nhật đơn đang chờ" : "Chọn món và combo"}</legend>
       {editable && <p className="small-note">Nếu đơn được cập nhật ở nơi khác, form sẽ tải lại số lượng mới nhất. Hãy kiểm tra lại trước khi lưu.</p>}
-      {catalogue.map((item) => <label className="order-catalogue-row" key={itemKey(item)}><span><strong>{item.name}</strong><small>{item.kind === "combo" ? "Combo" : "Món lẻ"} · {formatVnd(item.price)}{!item.available && " · Tạm hết"}</small></span><input aria-label={`Số lượng ${item.name}`} type="number" inputMode="numeric" min="0" max="2147483647" step="1" value={quantities[itemKey(item)] ?? 0} disabled={!item.available} onChange={(event) => setQuantity(item, event.target.value)} /></label>)}
+      <label className="grid gap-1">Tìm món hoặc combo
+        <input type="search" className="w-full min-w-0 border p-3" value={query}
+          placeholder="Nhập tên món" onChange={event => setQuery(event.target.value)} />
+      </label>
+      {visibleItems.length === 0 && <p role="status">Chưa tìm thấy món phù hợp.</p>}
+      {visibleItems.map((item) => <label className="order-catalogue-row" key={itemKey(item)}><span><strong>{item.name}</strong><small>{item.kind === "combo" ? "Combo" : "Món lẻ"} · {formatVnd(item.price)}{menuUnits.has(item.code) && " / " + menuUnits.get(item.code)}{!item.available && " · Tạm hết"}</small></span><input aria-label={`Số lượng ${item.name}`} type="number" inputMode="numeric" min="0" max="2147483647" step="1" value={quantities[itemKey(item)] ?? 0} disabled={!item.available} onChange={(event) => setQuantity(item, event.target.value)} /></label>)}
+      {term && <button type="button" className="text-link min-h-11" onClick={() => setQuery("")}>Xem tất cả món</button>}
+      {selected.length > 0 && <div>
+        <strong>Đã chọn</strong>
+        <ul>{selected.map(item => <li key={itemKey(item)}>{quantities[itemKey(item)]} × {item.name}</li>)}</ul>
+      </div>}
       <div className="order-summary"><span>Tổng dự kiến</span><strong>{formatVnd(total)}</strong></div>
       <button className="button button-primary" type="button" onClick={() => void submit(order ? "update" : "create")}>{busy ? "Đang gửi…" : order ? "Cập nhật đơn món" : "Gửi đơn món"}</button>
     </fieldset>}

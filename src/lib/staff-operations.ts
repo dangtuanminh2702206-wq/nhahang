@@ -1,3 +1,4 @@
+import { staffTableGroups } from "@/lib/staff-table-groups";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { bookingStatusLabel, formatBookingDate } from "@/lib/customer-bookings";
@@ -15,8 +16,10 @@ export async function getStaffBookings(supabase: SupabaseClient, filters: { date
   let query = supabase.from("bookings").select(bookingFields, { count: "exact" }).order("starts_at", { ascending: true }).order("id").range((page - 1) * pageSize, page * pageSize - 1);
   if (filters.status && ["pending", "confirmed", "checked_in", "completed", "cancelled", "rejected", "no_show"].includes(filters.status)) query = query.eq("status", filters.status);
   if (filters.tableId && uuid.test(filters.tableId)) query = query.eq("table_id", filters.tableId);
-  if (filters.floor && /^[123]$/.test(filters.floor)) {
-    const floorTables = (await getStaffTables(supabase)).filter(table => table.code.startsWith(`T${filters.floor}-`));
+  if (filters.floor) {
+    const tables = await getStaffTables(supabase);
+    const group = staffTableGroups(tables).find(item => item.value === filters.floor);
+    const floorTables = group ? tables.filter(table => group.codes.has(table.code)) : [];
     if (!floorTables.length) return { observedAt: Date.now(), bookings: [] as StaffBooking[], total: 0, page, pageSize };
     query = query.in("table_id", floorTables.map(table => table.id));
   }

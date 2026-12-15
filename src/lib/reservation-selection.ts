@@ -1,7 +1,7 @@
-import type { RestaurantFloor } from "@/data/restaurant";
+import type { ReservationArea } from "@/lib/thu-cuc-reservation-layout";
 
 export function resolveReservationSelection(
-  floors: readonly RestaurantFloor[],
+  floors: readonly ReservationArea[],
   requestedFloor: string | null,
   requestedTable: string | null,
 ): { floorSlug: string; tableCode: string } | null {

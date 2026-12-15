@@ -1,0 +1,67 @@
+.section {
+  margin-block: clamp(2rem, 5vw, 4rem) 1.5rem;
+  max-width: 66rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section h2 { margin-bottom: .6rem; }
+.switcher, .tableList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .55rem;
+  margin-block: 1.15rem;
+}
+
+.switcher button, .tableList button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  border: 1px solid #567567;
+  border-radius: .5rem;
+  padding: .45rem .7rem;
+  background: #fffaf0;
+  color: #203e32;
+  cursor: pointer;
+}
+
+.map {
+  position: relative;
+  border: 1px solid #8b9e8e;
+  border-radius: .85rem;
+  background: #e9eee3;
+}
+
+.map img { width: 100%; height: auto; border-radius: inherit; }
+
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: .25rem clamp(.1rem, .7vw, .55rem);
+  border: 1px solid #fffaf0;
+  border-radius: .35rem;
+  background: #203e32;
+  color: #fffaf0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: clamp(.65rem, 1.3vw, .93rem);
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.section button[aria-pressed="true"], .marker[aria-pressed="true"] {
+  background: #edcf97;
+  color: #173326;
+  border-color: #675031;
+}
+
+.section button:focus-visible, .marker:focus-visible {
+  outline: 2px solid #fffaf0;
+  box-shadow: 0 0 0 4px #203e32;
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.selection { margin-block: .85rem; font-weight: 600; min-height: 1.6rem; }
+
+.marker:disabled { opacity: .58; cursor: not-allowed; }
