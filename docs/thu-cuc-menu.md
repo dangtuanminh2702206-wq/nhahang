@@ -42,4 +42,10 @@ Chòi dùng C01–C06, Sàn gỗ dùng S01–S12 trên nền gạch và S13–S1
 Giao dịch phát hành giữ nguyên lịch sử và chỉ loại trừ một lượt đã xác nhận có giờ kết thúc cách thời điểm chuyển hơn 60 ngày khỏi kiểm tra lượt đang mở. Trình tạo SQL trong repo tiếp tục chặn mọi lượt đã xác nhận theo mặc định.
 Kiểm tra công khai trên đây chỉ bao gồm tìm bàn và xem món. Luồng gửi yêu cầu, xử lý đơn và quản trị đã được kiểm tra riêng trên PostgreSQL cô lập.
 
-Trên web chính, Staff đã tạo một lượt khách đến trực tiếp cho hai người ở bàn C06, check-in và hoàn tất phục vụ. Sau khi xác nhận dọn xong, C06 trở lại Sẵn sàng. Lượt QA được giữ trong lịch sử. Phiên Staff bị từ chối khi truy cập trang Admin. Luồng Customer và thao tác bằng phiên Admin cần kiểm thử riêng.
+Trên web chính, Staff đã tạo một lượt khách đến trực tiếp cho hai người ở bàn C06, check-in và hoàn tất phục vụ. Sau khi xác nhận dọn xong, C06 trở lại Sẵn sàng. Lượt QA được giữ trong lịch sử. Phiên Staff bị từ chối khi truy cập trang Admin.
+
+### Đặt bàn và đặt món trên web chính
+
+Customer gửi một yêu cầu cho hai khách ở C01. Staff xác nhận trên trang chi tiết. Customer đặt một mâm Lợn rừng đủ món và một phần Xôi Mường, sau đó tăng lên hai phần xôi khi đơn còn chờ. Tổng dự kiến tăng từ 1.010.000đ lên 1.060.000đ. Staff xác nhận, bắt đầu chuẩn bị và đánh dấu đã phục vụ. Staff hủy lượt đặt bàn QA và kiểm tra C01 khả dụng lại ở đúng khung giờ. Lịch sử của lượt QA và đơn món được giữ lại.
+
+Admin đã truy cập khu quản trị, đối chiếu 30 bàn và 54 món đang hoạt động, rồi kiểm tra lưu món với giá giữ nguyên. Ca đổi giá và sửa bàn có bằng chứng trên database cô lập. Luồng đăng ký và đặt lại mật khẩu bằng email thật cho khách ngoài nhóm vẫn cần SMTP riêng và kiểm thử đầu cuối.
