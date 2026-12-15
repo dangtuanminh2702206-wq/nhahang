@@ -41,3 +41,5 @@ Chòi dùng C01–C06, Sàn gỗ dùng S01–S12 trên nền gạch và S13–S1
 
 Giao dịch phát hành giữ nguyên lịch sử và chỉ loại trừ một lượt đã xác nhận có giờ kết thúc cách thời điểm chuyển hơn 60 ngày khỏi kiểm tra lượt đang mở. Trình tạo SQL trong repo tiếp tục chặn mọi lượt đã xác nhận theo mặc định.
 Kiểm tra công khai trên đây chỉ bao gồm tìm bàn và xem món. Luồng gửi yêu cầu, xử lý đơn và quản trị đã được kiểm tra riêng trên PostgreSQL cô lập.
+
+Trên web chính, Staff đã tạo một lượt khách đến trực tiếp cho hai người ở bàn C06, check-in và hoàn tất phục vụ. Sau khi xác nhận dọn xong, C06 trở lại Sẵn sàng. Lượt QA được giữ trong lịch sử. Phiên Staff bị từ chối khi truy cập trang Admin. Luồng Customer và thao tác bằng phiên Admin cần kiểm thử riêng.
