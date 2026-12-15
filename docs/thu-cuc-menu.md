@@ -25,9 +25,19 @@ Chạy `TEST_THU_CUC_SHIFT=true` cùng `TEST_DATABASE_URL` trỏ đến PostgreS
 `mocvi_test_*`, rồi chạy `node scripts/test-database.mjs`. Bộ thử áp các migration hiện có,
 nạp 30 bàn theo 4 mặt bằng và danh mục Thu Cúc vào database thử, rồi dùng các RPC đặt bàn,
 đặt món, Staff và Admin hiện có. Hai lượt tranh bàn chạy trên hai kết nối riêng.
-Số bàn và mã theo PDF là fixture, cần đối chiếu với nhà hàng trước khi nhập dữ liệu vận hành.
+Mã bàn trong bộ thử khớp với bốn mặt bằng PDF đã chọn cho bản chính.
 Các vai trò trong bộ SQL là fixture cho quyền database. Đăng nhập bằng Supabase Auth và thao tác
 Staff/Admin trên trình duyệt cần một dự án Supabase local có dữ liệu bàn, món và tài khoản thử.
 
 Trên bản local kết nối dữ liệu Thu Cúc, trang chủ và thực đơn đọc giá từ danh mục đang hoạt động.
 Các đơn đã tạo giữ tên và giá đã chốt khi khách gửi đơn.
+
+## Kiểm tra trên bản chính ngày 15/12/2026
+
+Sau khi chạy thử và hoàn tác giao dịch, nhóm đã chuyển danh mục sang Thu Cúc và đọc lại kết quả trên Supabase.
+[Trang đặt bàn](https://thu-cuc-restaurant.vercel.app/reservation) và API khả dụng trả về đủ 30 bàn, mỗi bàn 6 chỗ.
+Chòi dùng C01–C06, Sàn gỗ dùng S01–S12 trên nền gạch và S13–S18 trên nền gỗ, Nhà kính dùng N01–N06.
+Đã thử chọn N04 và kiểm tra bàn cho hai khách. [Thực đơn](https://thu-cuc-restaurant.vercel.app/menu) khớp 54 giá món lẻ và mâm 960.000đ. Tám mục liên hệ được hiển thị riêng.
+
+Giao dịch phát hành giữ nguyên lịch sử và chỉ loại trừ một lượt đã xác nhận có giờ kết thúc cách thời điểm chuyển hơn 60 ngày khỏi kiểm tra lượt đang mở. Trình tạo SQL trong repo tiếp tục chặn mọi lượt đã xác nhận theo mặc định.
+Kiểm tra công khai trên đây chỉ bao gồm tìm bàn và xem món. Luồng gửi yêu cầu, xử lý đơn và quản trị đã được kiểm tra riêng trên PostgreSQL cô lập.
