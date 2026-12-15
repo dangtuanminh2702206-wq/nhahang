@@ -48,4 +48,6 @@ Trên web chính, Staff đã tạo một lượt khách đến trực tiếp cho
 
 Customer gửi một yêu cầu cho hai khách ở C01. Staff xác nhận trên trang chi tiết. Customer đặt một mâm Lợn rừng đủ món và một phần Xôi Mường, sau đó tăng lên hai phần xôi khi đơn còn chờ. Tổng dự kiến tăng từ 1.010.000đ lên 1.060.000đ. Staff xác nhận, bắt đầu chuẩn bị và đánh dấu đã phục vụ. Staff hủy lượt đặt bàn QA và kiểm tra C01 khả dụng lại ở đúng khung giờ. Lịch sử của lượt QA và đơn món được giữ lại.
 
-Admin đã truy cập khu quản trị, đối chiếu 30 bàn và 54 món đang hoạt động, rồi kiểm tra lưu món với giá giữ nguyên. Ca đổi giá và sửa bàn có bằng chứng trên database cô lập. Luồng đăng ký và đặt lại mật khẩu bằng email thật cho khách ngoài nhóm vẫn cần SMTP riêng và kiểm thử đầu cuối.
+Admin đã truy cập khu quản trị, đối chiếu 30 bàn và 54 món đang hoạt động, rồi kiểm tra lưu món với giá giữ nguyên. Ca đổi giá và sửa bàn có bằng chứng trên database cô lập.
+
+Minh xác nhận đã kiểm thử thành công đăng ký tài khoản và đặt lại mật khẩu bằng email thật ngoài nhóm Supabase trên web chính Thu Cúc.
