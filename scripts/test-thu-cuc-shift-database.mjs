@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { thuCucPlans } from '../src/data/thu-cuc-plans.ts';
 
 // Called by the empty loopback PostgreSQL harness after migrations and actor fixtures.
 export async function testThuCucShift({ admin, left, right, actor, check, compete, A, B, S, D, start }) {
@@ -12,25 +11,20 @@ export async function testThuCucShift({ admin, left, right, actor, check, compet
       [randomUUID(), action, bookingId, table, reason, actual, consent])).result);
   const slots = new Map();
   await check('Thu Cuc isolated fixture: 30 tables, 54 dishes and one combo', async () => {
-    await admin.query('begin');
-    try {
-      await admin.query('update public.tables set is_active=false');
-      await admin.query('update public.areas set is_active=false');
-      for (const plan of thuCucPlans) {
-        const { id } = await one(admin, 'insert into public.areas(code,name) values($1,$2) returning id', ['tc-' + plan.key, plan.label]);
-        for (const table of plan.tables) {
-          const saved = await one(admin, 'insert into public.tables(code,area_id,capacity,description) values($1,$2,$3,$4) returning id',
-            [table.code, id, table.seats, plan.label]);
-          slots.set(table.code, saved.id);
-        }
-      }
-      await admin.query('commit');
-    } catch (error) {
-      await admin.query('rollback');
-      throw error;
-    }
-    const menuScript = fileURLToPath(new URL('./prepare-thu-cuc-menu.mjs', import.meta.url));
-    await admin.query(execFileSync(process.execPath, [menuScript, '--commit-sql'], { encoding: 'utf8' }));
+    const script = fileURLToPath(new URL('./prepare-thu-cuc-cutover.mjs', import.meta.url));
+    const createSql = (...args) => execFileSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+    const legacy = await one(admin, "select id from public.tables where code='T1-B03'");
+    const upcoming = await actor(left, A, c => one(c, 'select * from public.create_booking($1,$2,$3,4,$4,$5)',
+      [randomUUID(), legacy.id, start, 'Cutover blocker QA', '0900000000']));
+    await assert.rejects(admin.query(createSql()), /OPEN_BOOKINGS/);
+    await admin.query('rollback');
+    await staff('cancel', upcoming.id, { reason: 'Isolated cutover QA' });
+    await admin.query(createSql());
+    assert.equal((await one(admin, 'select count(*)::int n from public.tables where is_active')).n, 22);
+    await admin.query(createSql('--commit-sql'));
+    assert.equal((await one(admin, 'select status from public.bookings where id=$1', [upcoming.id])).status, 'cancelled');
+    const codes = await admin.query('select code,id from public.tables where is_active');
+    for (const row of codes.rows) slots.set(row.code,row.id);
     assert.equal((await one(admin, 'select count(*)::int n from public.menu_items where is_active')).n, 54);
     assert.equal((await one(admin, 'select count(*)::int n from public.tables where is_active')).n, 30);
     assert.equal((await one(admin, 'select price from public.menu_combos where is_active')).price, '960000');

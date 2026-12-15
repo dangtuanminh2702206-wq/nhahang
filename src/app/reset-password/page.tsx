@@ -15,7 +15,7 @@ export default async function ResetPasswordPage() {
   const user = configured ? await getCurrentUser() : null;
   const profile = user ? await getCurrentProfile() : null;
   return <section className="section"><div className="site-container identity-container">
-    <p className="eyebrow">Tài khoản Mộc Vị</p><h1>Đặt mật khẩu mới.</h1>
+    <p className="eyebrow">Tài khoản Thu Cúc</p><h1>Đặt mật khẩu mới.</h1>
     {!configured ? <IdentityNotice demo={demo} /> : !user || !profile?.is_active ? <>
       <p>Hãy mở liên kết khôi phục hợp lệ để xác nhận tài khoản trước khi đặt mật khẩu mới.</p>
       <Link className="text-link" href="/forgot-password">Yêu cầu liên kết khôi phục</Link>

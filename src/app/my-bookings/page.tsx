@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Đặt bàn của tôi", robots: { i
 
 export default async function MyBookingsPage() {
   const demo = process.env.NEXT_PUBLIC_STATIC_DEMO === "true";
-  if (demo) return <section className="section"><div className="site-container booking-container"><p className="eyebrow">Tài khoản Mộc Vị</p><h1>Đặt bàn của tôi.</h1><p className="lead">Bản GitHub Pages chỉ là demo tĩnh. Hãy dùng bản chính thức để đăng nhập và xem đặt bàn cá nhân.</p><Link className="button button-secondary" href="/reservation">Xem trang đặt bàn</Link></div></section>;
+  if (demo) return <section className="section"><div className="site-container booking-container"><p className="eyebrow">Tài khoản Thu Cúc</p><h1>Đặt bàn của tôi.</h1><p className="lead">Bản GitHub Pages chỉ là demo tĩnh. Hãy dùng bản chính thức để đăng nhập và xem đặt bàn cá nhân.</p><Link className="button button-secondary" href="/reservation">Xem trang đặt bàn</Link></div></section>;
   await connection();
   let identity;
   try { identity = await requireRole(["customer"]); }

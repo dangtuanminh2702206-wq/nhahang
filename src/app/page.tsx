@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { isThuCucLocalDatabase } from "@/lib/thu-cuc-reservation-live";
+import { canReadThuCucLive } from "@/lib/thu-cuc-reservation-live";
 import { getPublicCatalogue } from "@/lib/menu-live";
 
 import { ThuCucHighlights } from "@/components/thu-cuc-menu";
@@ -18,7 +18,7 @@ const spaces = [
 export default async function Home() {
   let items: readonly MenuItem[] = thuCucDishes;
   let combos: readonly MenuCombo[] = [thuCucCombo];
-  if (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_STATIC_DEMO !== "true" && isThuCucLocalDatabase()) {
+  if (canReadThuCucLive()) {
     await connection();
     const catalogue = await getPublicCatalogue();
     if (catalogue.thuCuc && catalogue.live.mode === "live") {

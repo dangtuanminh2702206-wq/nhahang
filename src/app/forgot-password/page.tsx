@@ -20,7 +20,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
     invalid: "Liên kết không chứa thông tin khôi phục hợp lệ. Hãy mở nút khôi phục trong email mới nhất.",
   };
   return <section className="section"><div className="site-container identity-container">
-    <p className="eyebrow">Tài khoản Mộc Vị</p><h1>Quên mật khẩu.</h1>
+    <p className="eyebrow">Tài khoản Thu Cúc</p><h1>Quên mật khẩu.</h1>
     <p className="lead">Nhận liên kết khôi phục qua email của bạn.</p>
     {failed && <p role="alert">{messages[query.reason ?? ""] ?? "Liên kết không hợp lệ, đã hết hạn hoặc tài khoản chưa được phép truy cập. Hãy mở thư mới nhất trong cùng trình duyệt đã gửi yêu cầu."}</p>}
     {!getSupabaseConfig() ? <IdentityNotice demo={demo} /> : <IdentityForm mode="forgot-password" />}

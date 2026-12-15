@@ -3,18 +3,20 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { thuCucReservationAreas } from "@/lib/thu-cuc-reservation-layout";
 
-export function isThuCucLocalDatabase() {
+export function canReadThuCucLive() {
   const config = getSupabaseConfig();
-  if (!config) return false;
+  if (process.env.NEXT_PUBLIC_STATIC_DEMO === "true" || !config) return false;
   try {
-    return ["127.0.0.1", "localhost", "[::1]"].includes(new URL(config.url).hostname);
+    const url = new URL(config.url);
+    if (url.origin === "https://unhybmmbgumyhzaftlli.supabase.co") return process.env.VERCEL_ENV === "production";
+    return process.env.NODE_ENV === "development" && ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
   } catch {
     return false;
   }
 }
 
-export async function getThuCucLocalAreas() {
-  if (!isThuCucLocalDatabase()) return null;
+export async function getThuCucLiveAreas() {
+  if (!canReadThuCucLive()) return null;
   try {
     const client = await createSupabaseServerClient();
     const [areas, tables] = await Promise.all([

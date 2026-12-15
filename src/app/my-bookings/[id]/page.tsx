@@ -14,7 +14,7 @@ export function generateStaticParams(): { id: string }[] { return [{ id: "previe
 
 export default async function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const demo = process.env.NEXT_PUBLIC_STATIC_DEMO === "true";
-  if (demo) return <section className="section"><div className="site-container booking-container"><p className="eyebrow">Tài khoản Mộc Vị</p><h1>Chi tiết đặt bàn.</h1><p className="lead">Bản GitHub Pages chỉ là demo tĩnh; dữ liệu đặt bàn cá nhân chỉ có trên bản chính thức.</p><Link className="button button-secondary" href="/reservation">Xem trang đặt bàn</Link></div></section>;
+  if (demo) return <section className="section"><div className="site-container booking-container"><p className="eyebrow">Tài khoản Thu Cúc</p><h1>Chi tiết đặt bàn.</h1><p className="lead">Bản GitHub Pages chỉ là demo tĩnh; dữ liệu đặt bàn cá nhân chỉ có trên bản chính thức.</p><Link className="button button-secondary" href="/reservation">Xem trang đặt bàn</Link></div></section>;
   await connection();
   let identity;
   try { identity = await requireRole(["customer"]); }
