@@ -91,6 +91,7 @@ export function adminErrorMessage(error: unknown) {
     INVALID_HOURS: "Khung giờ không hợp lệ.",
     HOURS_OVERLAP: "Khung giờ bị chồng lấn trong cùng ngày.",
     TABLE_NOT_READY: "Không thể đưa bàn đang occupied hoặc cleaning về available bằng Admin.",
+    AREA_UNAVAILABLE: "Không thể lưu bàn vì khu vực của bàn đã ngừng hoạt động.",
     TABLE_HAS_ACTIVE_BOOKINGS: "Bàn còn booking đang giữ chỗ hoặc đang phục vụ.",
     CAPACITY_CONFLICT: "Sức chứa mới nhỏ hơn số khách của booking đang hoạt động.",
     LAST_ADMIN: "Không thể hạ quyền hoặc khóa Admin active cuối cùng.",

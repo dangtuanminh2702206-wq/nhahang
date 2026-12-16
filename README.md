@@ -1,4 +1,14 @@
-# Mộc Vị Restaurant
+# Nhà hàng sinh thái Thu Cúc
+
+Bản chính có sơ đồ 30 bàn, đặt bàn, đặt món trước và công cụ vận hành cho Staff và Admin. Khách thanh toán trực tiếp tại quầy.
+
+- [Mở website Thu Cúc](https://thu-cuc-restaurant.vercel.app/)
+- [Hướng dẫn bàn giao vận hành Thu Cúc](docs/thu-cuc-handover.md)
+- [Kết quả nghiệm thu Thu Cúc](docs/thu-cuc-menu.md)
+
+## Hồ sơ nền tảng Mộc Vị
+
+Các phần dưới đây lưu tài liệu của phiên bản đồ án Mộc Vị, nền tảng trước khi chuyển danh mục và giao diện sang Thu Cúc.
 
 Website quản lý và đặt bàn trực tuyến cho một nhà hàng, được phát triển trong
 đồ án môn Kỹ thuật phần mềm ứng dụng. Bản Vercel hiện có public UI, Identity,

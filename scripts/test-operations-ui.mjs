@@ -11,6 +11,7 @@ const jsx = (type, props) => ({ type, props });
 const modules = {
   'react/jsx-runtime': { jsx, jsxs: jsx },
   'next/link': { default: 'a' },
+  '@/config/site': { siteConfig: { shortName: 'Thu Cúc' } },
   'next/navigation': { usePathname: () => pathname },
 };
 vm.runInNewContext(ts.transpileModule(source, { compilerOptions: {

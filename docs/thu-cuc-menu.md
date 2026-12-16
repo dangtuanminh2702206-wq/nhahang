@@ -51,3 +51,5 @@ Customer gửi một yêu cầu cho hai khách ở C01. Staff xác nhận trên 
 Admin đã truy cập khu quản trị, đối chiếu 30 bàn và 54 món đang hoạt động, rồi kiểm tra lưu món với giá giữ nguyên. Ca đổi giá và sửa bàn có bằng chứng trên database cô lập.
 
 Minh xác nhận đã kiểm thử thành công đăng ký tài khoản và đặt lại mật khẩu bằng email thật ngoài nhóm Supabase trên web chính Thu Cúc.
+
+Xem kết quả Đợt 6 và cách vận hành trong [hướng dẫn bàn giao Thu Cúc](thu-cuc-handover.md).

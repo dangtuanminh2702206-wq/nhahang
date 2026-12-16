@@ -24,6 +24,8 @@ function harness() {
 }
 function nodes(n) { if (Array.isArray(n)) return n.flatMap(nodes); return n?.props ? [n, ...nodes(n.props.children)] : []; }
 const data = await load('src/data/restaurant.ts');
+const admin = await load('src/lib/admin.ts', { 'server-only': {} }, { Error });
+assert.equal(admin.adminErrorMessage(new Error('AREA_UNAVAILABLE')), 'Không thể lưu bàn vì khu vực của bàn đã ngừng hoạt động.');
 const label = await load('src/lib/floor-label.ts');
 assert.equal(label.floorLabel(1, 'Mộc Gia'), 'Tầng 1 · Mộc Gia');
 assert.equal(label.floorLabel(1, 'Tầng 1 · Mộc Gia'), 'Tầng 1 · Mộc Gia');
