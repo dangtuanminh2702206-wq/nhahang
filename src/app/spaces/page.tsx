@@ -33,7 +33,7 @@ export default function SpacesPage() {
       <div className="site-container">
         <p className="eyebrow">Nhà hàng sinh thái Thu Cúc</p>
         <h1>Không gian <em>Thu Cúc</em></h1>
-        <p className="lead">Sơ đồ hiển thị 30 bàn theo ảnh mặt bằng, mỗi bàn 6 chỗ.</p>
+        <p className="lead">Ba khu vực, 30 bàn, mỗi bàn 6 chỗ.</p>
         <div className={styles.areas}>
           {areas.map(area => (
             <article key={area.codes}>

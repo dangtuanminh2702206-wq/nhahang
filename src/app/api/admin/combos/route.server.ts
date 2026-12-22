@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return reply("Yêu cầu cần JSON.",415);
   try {
     await requireRole(["admin"]);
-    if (!liveCombosEnabled()) return reply("Combo live chưa được bật sau migration và xác minh backup.",503);
+    if (!liveCombosEnabled()) return reply("Tạm ngừng quản lý combo.",503);
     const raw = await request.text();
     if (raw.length > 24000) return reply("Yêu cầu quá dài.",413);
     const value: unknown = JSON.parse(raw);
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     if (error) return reply(error.code === "42501" ? "Không có quyền Admin." : "Không thể lưu: dữ liệu đã thay đổi, mã trùng hoặc thành phần không hợp lệ. Tải lại trước khi thử lại.",error.code === "42501" ? 403 : 409);
     return NextResponse.json({ ok:true,data },{ headers });
   } catch (error) {
-    if (error instanceof IdentityError) return reply("Cần phiên Admin active.",error.status);
+    if (error instanceof IdentityError) return reply("Vui lòng đăng nhập bằng tài khoản quản trị.",error.status);
     return reply(error instanceof SyntaxError ? "JSON không hợp lệ." : "Chưa thể tải dịch vụ combo.",error instanceof SyntaxError ? 400 : 503);
   }
 }

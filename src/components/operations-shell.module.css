@@ -82,7 +82,7 @@
 .workspace :global(.admin-row-form > .admin-form-grid) { width: 100%; }
 .workspace :global(.admin-form-grid), .workspace :global(.staff-create-form) { gap: 1.25rem; }
 .workspace :global(.admin-row-form) { gap: 1rem; padding-block: 1.25rem; }
-.workspace :global(.admin-live-note) { border-radius: 7px; font-size: .875rem; }
+
 .workspace :global(.admin-message:empty), .workspace :global(.staff-action-message:empty) { display: none; }
 .workspace :global(.admin-message:not(:empty)), .workspace :global(.staff-action-message:not(:empty)) { padding: .8rem 1rem; border-radius: 7px; background: var(--muted); overflow-wrap: anywhere; }
 .workspace :global(.admin-report-grid) { gap: 1rem; }

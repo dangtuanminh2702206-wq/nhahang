@@ -10,7 +10,7 @@ function reply(message: string, status: number) { return NextResponse.json({ mes
 export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== getApplicationOrigin(request)) return reply("Yêu cầu không hợp lệ.", 403);
   if (!request.headers.get("content-type")?.startsWith("application/json")) return reply("Yêu cầu cần định dạng JSON.", 415);
-  if (!orderMutationsEnabled()) return reply("Chức năng đặt món chưa được bật cho môi trường này.", 503);
+  if (!orderMutationsEnabled()) return reply("Tạm ngừng nhận đặt món trực tuyến.", 503);
   try {
     const raw = await request.text();
     if (raw.length > 16384) return reply("Yêu cầu quá dài.", 413);
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     try { value = JSON.parse(raw); } catch { return reply("JSON không hợp lệ.", 400); }
     if (!value || typeof value !== "object" || Array.isArray(value)) return reply("Dữ liệu không hợp lệ.", 400);
     const body = value as Record<string, unknown>;
-    if (!validOrderRequestId(body.requestId) || !validOrderId(body.bookingId)) return reply("Mã yêu cầu hoặc booking không hợp lệ.", 400);
+    if (!validOrderRequestId(body.requestId) || !validOrderId(body.bookingId)) return reply("Mã yêu cầu hoặc mã đặt bàn không hợp lệ.", 400);
     const action = body.action;
     const { user } = await requireRole(["customer"]);
     const db = await createSupabaseServerClient();
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     if (!order || order.customer_id !== user.id) return reply("Không thể xác minh kết quả đơn món.", 503);
     return NextResponse.json({ order: { id: order.id, status: order.status, totalAmount: order.total_amount, version: order.version } }, { headers });
   } catch (error) {
-    if (error instanceof IdentityError) return reply(error.status === 401 ? "Vui lòng đăng nhập bằng tài khoản Customer." : "Tài khoản không có quyền đặt món.", error.status);
+    if (error instanceof IdentityError) return reply(error.status === 401 ? "Vui lòng đăng nhập để đặt món." : "Tài khoản không có quyền đặt món.", error.status);
     return reply("Chưa thể hoàn tất đơn món. Vui lòng thử lại với cùng yêu cầu.", 503);
   }
 }

@@ -43,7 +43,7 @@ function ComboEditor({ combo, menuOptions, report }: { combo?: ComboRecord; menu
           <label>Thứ tự<input name="sortOrder" type="number" min={0} max={100000} required defaultValue={combo?.sort_order ?? 0} /></label>
           <label>Ảnh<select name="imagePath" defaultValue={combo?.image_path ?? ""}><option value="">Chưa có ảnh</option>{comboImagePaths.map(path=><option key={path} value={path}>{path.split("/").at(-1)}</option>)}</select></label>
           <label>Mô tả<textarea name="description" maxLength={500} defaultValue={combo?.description} /></label>
-          <label className="checkbox-label"><input name="isActive" type="checkbox" defaultChecked={combo?.is_active ?? true} />Hiển thị public</label>
+          <label className="checkbox-label"><input name="isActive" type="checkbox" defaultChecked={combo?.is_active ?? true} />Hiển thị trên thực đơn</label>
           <label className="checkbox-label"><input name="isAvailable" type="checkbox" defaultChecked={combo?.is_available ?? true} />Đang phục vụ</label>
         </div>
         <h3>Thành phần</h3><p className="small-note" id={`${key}-quantity-help`}>Để trống số lượng hoặc liên kết món khi chưa xác nhận. Mô tả cũ được giữ nguyên; đây không phải định mức nguyên liệu.</p>

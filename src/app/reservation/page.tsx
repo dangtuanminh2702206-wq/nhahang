@@ -23,7 +23,7 @@ export default async function ReservationPage() {
         <div className="site-container">
           <p className="eyebrow">Nhà hàng sinh thái Thu Cúc</p>
           <h1>Đặt bàn <em>tại Thu Cúc</em></h1>
-          <p className="lead">{canBook ? "Chọn giờ và kiểm tra bàn, sau đó gửi yêu cầu để nhà hàng xác nhận." : "Tham khảo vị trí trên sơ đồ rồi gọi nhà hàng để xác nhận bàn và giờ đến."}</p>
+          {!canBook && <p className="lead">Gọi nhà hàng để xác nhận bàn và giờ đến.</p>}
           <div className="action-row mt-8">
             <a className="button button-primary" href={`tel:${siteConfig.hotline.replaceAll(" ", "")}`}>Gọi {siteConfig.hotline}</a>
             <Link className="button button-secondary" href="/spaces">Xem không gian</Link>

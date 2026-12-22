@@ -8,7 +8,7 @@ const headers = { "Cache-Control": "private, no-store" };
 export async function GET(request: NextRequest) {
   const input = parseAvailability({ startsAt: request.nextUrl.searchParams.get("startsAt"), guests: Number(request.nextUrl.searchParams.get("guests")) });
   if (!input) return NextResponse.json({ message: "Ngày, giờ hoặc số khách không hợp lệ." }, { status: 400, headers });
-  if (!getSupabaseConfig()) return NextResponse.json({ message: "Chưa cấu hình dịch vụ tìm bàn." }, { status: 503, headers });
+  if (!getSupabaseConfig()) return NextResponse.json({ message: "Tạm thời chưa thể kiểm tra bàn trống." }, { status: 503, headers });
   try {
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.rpc("find_available_tables", { p_starts_at: input.startsAt, p_guest_count: input.guests });

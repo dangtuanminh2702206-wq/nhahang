@@ -8,7 +8,7 @@ const headers = { "Cache-Control": "private, no-store" };
 export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== getApplicationOrigin(request)) return NextResponse.json({ message: "Yêu cầu không hợp lệ." }, { status: 403, headers });
   if (!request.headers.get("content-type")?.startsWith("application/json")) return NextResponse.json({ message: "Yêu cầu cần định dạng JSON." }, { status: 415, headers });
-  if (!orderMutationsEnabled()) return NextResponse.json({ message: "Chức năng xử lý đơn món chưa được bật cho môi trường này." }, { status: 503, headers });
+  if (!orderMutationsEnabled()) return NextResponse.json({ message: "Tạm thời chưa thể cập nhật đơn món." }, { status: 503, headers });
   try {
     await requireRole(["staff", "admin"]);
     const raw = await request.text(); if (raw.length > 8192) return NextResponse.json({ message: "Yêu cầu quá dài." }, { status: 413, headers });
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const order = Array.isArray(result.data) ? result.data[0] : result.data;
     return NextResponse.json({ order: { id: order?.id, status: order?.status, version: order?.version } }, { headers });
   } catch (error) {
-    if (error instanceof IdentityError) return NextResponse.json({ message: error.status === 401 ? "Vui lòng đăng nhập tài khoản Staff." : "Tài khoản không có quyền xử lý đơn món." }, { status: error.status, headers });
+    if (error instanceof IdentityError) return NextResponse.json({ message: error.status === 401 ? "Vui lòng đăng nhập bằng tài khoản nhân viên." : "Tài khoản không có quyền xử lý đơn món." }, { status: error.status, headers });
     if (error instanceof SyntaxError) return NextResponse.json({ message: "JSON không hợp lệ." }, { status: 400, headers });
     return NextResponse.json({ message: "Chưa thể xử lý đơn món. Vui lòng thử lại." }, { status: 503, headers });
   }

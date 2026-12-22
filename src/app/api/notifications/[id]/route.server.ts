@@ -32,7 +32,7 @@ export async function PATCH(
     if (!data) return NextResponse.json({ message: "Không tìm thấy thông báo." }, { status: 404, headers });
     return NextResponse.json({ notification: data }, { headers });
   } catch (error) {
-    if (error instanceof IdentityError) return NextResponse.json({ message: "Vui lòng đăng nhập bằng tài khoản Customer." }, { status: error.status, headers });
+    if (error instanceof IdentityError) return NextResponse.json({ message: "Vui lòng đăng nhập để xem thông báo." }, { status: error.status, headers });
     return NextResponse.json({ message: "Chưa thể cập nhật thông báo." }, { status: 503, headers });
   }
 }

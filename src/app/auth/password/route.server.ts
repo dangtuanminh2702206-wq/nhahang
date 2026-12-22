@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== getApplicationOrigin(request) || request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return reply({ message: "Yêu cầu không hợp lệ." }, 403);
   }
-  if (!getSupabaseConfig()) return reply({ message: "Dịch vụ tài khoản chưa được cấu hình." }, 503);
+  if (!getSupabaseConfig()) return reply({ message: "Dịch vụ tài khoản tạm thời gián đoạn." }, 503);
   try {
     const text = await request.text();
     if (text.length > 2048) return reply({ message: "Dữ liệu quá dài." }, 413);
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       if (error?.status === 429 || ["over_email_send_rate_limit", "over_request_rate_limit"].includes(error?.code || "")) {
         return reply({ message: "Đã đạt giới hạn gửi email. Vui lòng chờ rồi thử lại." }, 429);
       }
-      if (error?.status === 401 || error?.code === "email_address_not_authorized") return reply({ message: "Dịch vụ email chưa được cấu hình để gửi thư khôi phục. Vui lòng liên hệ người quản trị." }, 503);
+      if (error?.status === 401 || error?.code === "email_address_not_authorized") return reply({ message: "Chưa thể gửi thư khôi phục. Vui lòng liên hệ nhà hàng." }, 503);
       if (error && (!error.status || error.status >= 500)) return reply({ message: "Dịch vụ email tạm thời chưa khả dụng. Vui lòng thử lại sau." }, 503);
       return reply({ message: "Nếu tài khoản có thể khôi phục, bạn sẽ nhận được email hướng dẫn. Mở liên kết trong cùng trình duyệt đã gửi yêu cầu và kiểm tra cả thư rác." });
     }
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
       return reply({ message: "Mật khẩu từ 8 đến 128 ký tự; hai lần nhập phải giống nhau." }, 400);
     }
     const { error } = await supabase.auth.updateUser({ password: fields.password });
-    if (error) return reply({ message: "Chưa thể đổi mật khẩu. Liên kết hoặc phiên có thể đã hết hạn; mật khẩu cũng cần đáp ứng yêu cầu của dịch vụ tài khoản." }, error.status === 429 ? 429 : error.status && error.status < 500 ? 400 : 503);
+    if (error) return reply({ message: "Chưa thể đổi mật khẩu. Kiểm tra mật khẩu mới hoặc yêu cầu liên kết mới." }, error.status === 429 ? 429 : error.status && error.status < 500 ? 400 : 503);
     // Revoke refresh tokens for all sessions. Already-issued JWTs retain their original expiry.
     const { error: logoutError } = await supabase.auth.signOut({ scope: "global" });
     if (logoutError) {

@@ -42,12 +42,12 @@ export function IdentityForm({ mode, profile }: { mode: "login" | "signup" | "pr
       </> : <>
         {mode !== "reset-password" && <label htmlFor="identity-email">Email<input id="identity-email" name="email" type="email" autoComplete="email" required maxLength={254} /></label>}
         {mode !== "forgot-password" && <>
-          <label htmlFor="identity-password">{mode === "reset-password" ? "Mật khẩu mới" : "Mật khẩu"}<input id="identity-password" name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={8} maxLength={128} aria-describedby="password-hint" /></label>
-          <p id="password-hint" className="small-note">Mật khẩu từ 8 đến 128 ký tự. Bạn có thể dán hoặc dùng trình quản lý mật khẩu.</p>
+          <label htmlFor="identity-password">{mode === "reset-password" ? "Mật khẩu mới" : "Mật khẩu"}<input id="identity-password" name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={8} maxLength={128} aria-describedby={mode === "login" ? undefined : "password-hint"} /></label>
+          {mode !== "login" && <p id="password-hint" className="small-note">Từ 8 đến 128 ký tự.</p>}
         </>}
         {mode === "reset-password" && <label htmlFor="identity-password-confirmation">Nhập lại mật khẩu mới<input id="identity-password-confirmation" name="password_confirmation" type="password" autoComplete="new-password" required minLength={8} maxLength={128} /></label>}
       </>}
-      <button className="button button-primary" type="submit">{pending ? "Đang xử lý…" : mode === "login" ? "Đăng nhập" : mode === "signup" ? "Đăng ký Customer" : mode === "forgot-password" ? "Gửi liên kết khôi phục" : mode === "reset-password" ? "Lưu mật khẩu mới" : "Lưu hồ sơ"}</button>
+      <button className="button button-primary" type="submit">{pending ? "Đang xử lý…" : mode === "login" ? "Đăng nhập" : mode === "signup" ? "Đăng ký" : mode === "forgot-password" ? "Gửi liên kết khôi phục" : mode === "reset-password" ? "Lưu mật khẩu mới" : "Lưu hồ sơ"}</button>
     </fieldset>
   </form>;
 }

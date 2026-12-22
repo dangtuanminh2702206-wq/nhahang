@@ -18,7 +18,7 @@ export async function POST(
     return NextResponse.json({ message: "Yêu cầu không hợp lệ." }, { status: 415, headers });
   }
   if (!bookingMutationsEnabled()) {
-    return NextResponse.json({ message: "Chức năng hủy đặt bàn chưa được bật cho môi trường này." }, { status: 503, headers });
+    return NextResponse.json({ message: "Vui lòng liên hệ nhà hàng để hủy đặt bàn." }, { status: 503, headers });
   }
   const { id } = await context.params;
   if (!uuidPattern.test(id)) return NextResponse.json({ message: "Đặt bàn không hợp lệ." }, { status: 400, headers });

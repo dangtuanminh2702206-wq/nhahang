@@ -8,12 +8,12 @@ Website chính của nhà hàng phục vụ đặt bàn và đặt món trước
 2. Mở chi tiết booking. Xác nhận nếu nhà hàng có thể phục vụ hoặc ghi lý do khi từ chối. Khách đặt món trước sau khi booking được xác nhận.
 3. Kiểm tra số lượng trong đơn món. Chuyển lần lượt sang **Đã xác nhận**, **Đang chuẩn bị** và **Đã phục vụ** theo tình trạng thực tế.
 4. Khi khách đến, nhập số khách thực tế và chọn **Check-in**. Khi khách rời bàn, chọn **Hoàn tất phục vụ**. Sau khi dọn bàn, bấm **Đã dọn xong** để bàn trở lại **Sẵn sàng**.
-5. Nếu khách gọi điện hoặc đến trực tiếp, dùng mục **Tạo booking tại nhà hàng** để ghi nhận. Khi cần đổi bàn hoặc hủy, mở đúng booking và nhập lý do theo yêu cầu của biểu mẫu.
+5. Nếu khách gọi điện hoặc đến trực tiếp, dùng mục **Nhận đặt bàn** để ghi nhận. Khi cần đổi bàn hoặc hủy, mở đúng booking và nhập lý do theo yêu cầu của biểu mẫu.
 
 ## Quản trị thực đơn và bàn
 
 1. Mở [Quản trị hệ thống](https://thu-cuc-restaurant.vercel.app/admin). Trong **Món và giá**, chọn đúng món, nhập giá theo đơn vị bán và điền **Lý do thay đổi**. Sau khi lưu, kiểm tra trên [thực đơn công khai](https://thu-cuc-restaurant.vercel.app/menu). Đơn đã gửi vẫn dùng giá tại thời điểm đặt.
-2. Trong **Mặt bằng vận hành**, chọn bàn theo mã. Chòi lá dùng C01–C06, Sàn gỗ dùng S01–S18, Nhà kính dùng N01–N06. Kiểm tra mô tả, sức chứa và trạng thái sau khi lưu. Đối chiếu mục **Dấu vết quản trị gần đây** khi cần tìm lại lần chỉnh sửa.
+2. Trong **Quản lý bàn**, chọn bàn theo mã. Chòi lá dùng C01–C06, Sàn gỗ dùng S01–S18, Nhà kính dùng N01–N06. Kiểm tra mô tả, sức chứa và trạng thái sau khi lưu. Đối chiếu mục **Thay đổi gần đây** khi cần tìm lại lần chỉnh sửa.
 3. Khi dữ liệu vừa được người khác cập nhật, tải lại trang và so sánh giá trị mới trước khi thử lưu lại. Với bàn thuộc khu vực đã ngừng hoạt động, hệ thống từ chối lưu để giữ lịch sử khu vực đó.
 
 ## Khi không đặt được qua web

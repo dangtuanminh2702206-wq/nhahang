@@ -78,11 +78,11 @@ export async function getOrderCatalogue(supabase: SupabaseClient): Promise<Order
 
 export function orderError(error: { code?: string; message?: string }) {
   const messages: Record<string, string> = {
-    CUSTOMER_REQUIRED: "Chỉ tài khoản Customer mới có thể đặt món.",
+    CUSTOMER_REQUIRED: "Vui lòng dùng tài khoản đã đặt bàn để chọn món.",
     STAFF_REQUIRED: "Tài khoản không có quyền xử lý đơn món.",
-    BOOKING_NOT_FOUND: "Không tìm thấy booking hoặc bạn không có quyền truy cập.",
-    BOOKING_NOT_ORDERABLE: "Booking chưa được xác nhận, đã kết thúc hoặc không còn nhận đặt món.",
-    ORDER_ALREADY_EXISTS: "Booking này đã có một đơn món.",
+    BOOKING_NOT_FOUND: "Không tìm thấy thông tin đặt bàn.",
+    BOOKING_NOT_ORDERABLE: "Hiện chưa thể đặt món cho bàn này.",
+    ORDER_ALREADY_EXISTS: "Bạn đã đặt món cho lượt đặt bàn này.",
     ORDER_NOT_FOUND: "Không tìm thấy đơn món.",
     ORDER_NOT_EDITABLE: "Đơn món không còn ở trạng thái có thể sửa.",
     ORDER_CONFLICT: "Đơn món vừa được thay đổi. Hãy tải lại để xem phiên bản mới.",
@@ -90,11 +90,11 @@ export function orderError(error: { code?: string; message?: string }) {
     INVALID_ITEM: "Có món hoặc số lượng không hợp lệ.",
     DUPLICATE_ITEM: "Mỗi món chỉ được xuất hiện một lần trong đơn.",
     ITEM_UNAVAILABLE: "Một món vừa hết phục vụ. Hãy kiểm tra lại thực đơn.",
-    TOTAL_TOO_LARGE: "Tổng đơn vượt giới hạn kỹ thuật. Hãy chia thành yêu cầu phù hợp hơn.",
+    TOTAL_TOO_LARGE: "Tổng tiền vượt mức cho phép. Vui lòng giảm số lượng món.",
     INVALID_TRANSITION: "Đơn món đã thay đổi hoặc không thể chuyển trạng thái này.",
     REASON_REQUIRED: "Hãy nhập lý do khi hủy đơn.",
     IDEMPOTENCY_PAYLOAD_MISMATCH: "Lần thử lại không khớp yêu cầu trước.",
-    ORDER_NOT_COMPLETE: "Hãy xử lý xong đơn món trước khi hoàn tất booking.",
+    ORDER_NOT_COMPLETE: "Hãy xử lý xong đơn món trước khi hoàn tất phục vụ.",
   };
   if (error.code === "42501") return { status: 403, message: "Tài khoản không có quyền thực hiện yêu cầu này." };
   if (error.message && messages[error.message]) return { status: ["ORDER_NOT_FOUND", "BOOKING_NOT_FOUND"].includes(error.message) ? 404 : ["ORDER_CONFLICT", "ORDER_NOT_EDITABLE", "INVALID_TRANSITION", "ORDER_ALREADY_EXISTS"].includes(error.message) ? 409 : 422, message: messages[error.message] };

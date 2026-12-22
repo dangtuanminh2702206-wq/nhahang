@@ -47,10 +47,10 @@ function render() { cursor = 0; return component.AdminBookingHistory({ bookings 
 function elements(node) { if (Array.isArray(node)) return node.flatMap(elements); if (!node || typeof node !== 'object' || !node.props) return []; return [node, ...elements(node.props.children)]; }
 const button = label => elements(render()).find(node => node.type === 'button' && node.props.children === label);
 assert.equal(elements(render()).filter(node => node.type === 'button').length, 1);
-button('Xóa booking này').props.onClick();
+button('Xóa lượt đặt bàn').props.onClick();
 assert.equal(requests, 0); assert.equal(button('Xác nhận xóa vĩnh viễn').props.disabled, true);
-button('Giữ lại booking').props.onClick(); assert.equal(requests, 0);
-button('Xóa booking này').props.onClick();
+button('Giữ lại').props.onClick(); assert.equal(requests, 0);
+button('Xóa lượt đặt bàn').props.onClick();
 let fields = elements(render()).filter(node => node.type === 'input');
 fields[0].props.onChange({ target: { value: id } }); fields[1].props.onChange({ target: { value: 'QA' } });
 assert.equal(button('Xác nhận xóa vĩnh viễn').props.disabled, false);

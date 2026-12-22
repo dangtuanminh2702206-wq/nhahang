@@ -6,7 +6,7 @@ import { bookingMutationsEnabled } from "@/lib/booking";
 const headers = { "Cache-Control": "private, no-store" };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export async function POST(request: NextRequest) {
-  if (!bookingMutationsEnabled()) return NextResponse.json({ message: "Thao tác vận hành chưa được bật cho môi trường này." }, { status: 503, headers });
+  if (!bookingMutationsEnabled()) return NextResponse.json({ message: "Tạm thời chưa thể cập nhật thông tin bàn." }, { status: 503, headers });
   if (request.headers.get("origin") !== getApplicationOrigin(request)) return NextResponse.json({ message: "Yêu cầu không hợp lệ." }, { status: 403, headers });
   if (!request.headers.get("content-type")?.startsWith("application/json")) return NextResponse.json({ message: "Yêu cầu cần định dạng JSON." }, { status: 415, headers });
   try {

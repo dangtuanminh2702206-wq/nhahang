@@ -46,7 +46,7 @@ export function bookingError(error: { code?: string; message?: string }) {
     BOOKING_NOT_FOUND: "Không tìm thấy đặt bàn hoặc bạn không có quyền truy cập.",
     CANCELLATION_WINDOW: "Chỉ có thể hủy trước giờ dùng bàn ít nhất 60 phút.",
     INVALID_TRANSITION: "Đặt bàn này không còn ở trạng thái có thể hủy.",
-    CUSTOMER_REQUIRED: "Chỉ tài khoản Customer mới có thể hủy đặt bàn của mình.",
+    CUSTOMER_REQUIRED: "Vui lòng đăng nhập bằng tài khoản đã đặt bàn.",
     INVALID_INPUT: "Thông tin đặt bàn không hợp lệ.",
   };
   if (error.message && messages[error.message]) {
@@ -57,5 +57,5 @@ export function bookingError(error: { code?: string; message?: string }) {
     return { status, message: messages[error.message] };
   }
   if (error.code === "42501") return { status: 403, message: "Tài khoản không có quyền thực hiện yêu cầu này." };
-  return { status: 503, message: "Dịch vụ đặt bàn chưa sẵn sàng. Không có xác nhận giữ bàn; nếu vừa gửi yêu cầu, hãy thử lại với cùng thông tin." };
+  return { status: 503, message: "Chưa nhận được phản hồi. Vui lòng thử lại với cùng thông tin." };
 }

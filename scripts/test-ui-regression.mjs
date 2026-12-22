@@ -100,6 +100,8 @@ const preview = await load('src/components/reservation-preview.tsx', { ...reserv
   '@/components/thu-cuc-booking-map': { ThuCucBookingMap: 'ThuCucBookingMap' }, '@/components/reservation-query-selection': { ReservationQuerySelection: 'QuerySelection' }, '@/data/restaurant': data, '@/lib/floor-label': label });
 const liveFloors = data.restaurantFloors.map(f => ({ ...f, name: `Tầng ${f.level} · ${f.name}` }));
 const liveTree = preview.ReservationPreview({ demo: false, mutationsEnabled: true, floors: liveFloors });
+assert.doesNotMatch(JSON.stringify(liveTree), /database|tài khoản Customer|Kết quả tìm bàn chưa giữ chỗ|Thông tin liên hệ chỉ được gửi/i);
+assert.equal(nodes(liveTree).filter(n => n.type === 'button' && n.props.type === 'submit').length, 1);
 assert(!JSON.stringify(liveTree).includes('Dữ liệu thử')); assert(!JSON.stringify(liveTree).includes('Khách demo'));
 assert.equal(nodes(liveTree).find(n => n.type === 'input' && n.props.name === 'name').props.placeholder, 'Họ và tên của bạn');
 assert.equal(nodes(liveTree).find(n => n.type === 'option' && n.props.value === 'floor-1').props.children, 'Tầng 1 · Mộc Gia');

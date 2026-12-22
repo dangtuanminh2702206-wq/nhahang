@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     if (!fields || typeof fields.action !== "string") return invalid();
     const supabase = await createSupabaseServerClient();
     const reason = text(fields.reason);
-    if (!reason) return invalid("Mọi thay đổi Admin đều cần lý do.");
+    if (!reason) return invalid("Vui lòng nhập lý do thay đổi.");
     let data: unknown;
     let error: { message?: string; code?: string } | null = null;
     const action = fields.action;
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       if (Object.keys(fields).some(key => !["action", "id", "expectedUpdatedAt", "confirmation", "reason"].includes(key))) return invalid();
       const bookingId = id(fields.id);
       const expected = text(fields.expectedUpdatedAt, 40);
-      if (!bookingId || !expected || !Number.isFinite(Date.parse(expected)) || fields.confirmation !== bookingId) return invalid("Nhập đúng mã booking và tải lại dữ liệu trước khi xóa.");
+      if (!bookingId || !expected || !Number.isFinite(Date.parse(expected)) || fields.confirmation !== bookingId) return invalid("Kiểm tra mã đặt bàn và tải lại trang trước khi xóa.");
       ({ data, error } = await supabase.rpc("admin_delete_booking", { p_id: bookingId, p_expected_updated_at: expected, p_confirmation: fields.confirmation, p_reason: reason }));
     } else if (action === "settings") {
       const name = text(fields.name, 120);
@@ -83,12 +83,12 @@ export async function POST(request: NextRequest) {
       if (!profileId || !role || active === null) return invalid();
       ({ data, error } = await supabase.rpc("admin_update_profile", { p_id: profileId, p_role: role, p_is_active: active, p_expected: requiredExpected(fields), p_reason: reason }));
     } else {
-      return invalid("Thao tác Admin không được phép.");
+      return invalid("Bạn không có quyền thực hiện thao tác này.");
     }
     if (error) return NextResponse.json({ message: adminErrorMessage(new Error(error.message ?? "ADMIN_MUTATION_FAILED")) }, { status: error.code === "42501" ? 403 : 409, headers });
     return NextResponse.json({ ok: true, data }, { headers });
   } catch (error) {
-    if (error instanceof IdentityError) return NextResponse.json({ message: error.status === 401 ? "Vui lòng đăng nhập tài khoản Admin." : "Tài khoản không có quyền quản trị." }, { status: error.status, headers });
+    if (error instanceof IdentityError) return NextResponse.json({ message: error.status === 401 ? "Vui lòng đăng nhập bằng tài khoản quản trị." : "Tài khoản không có quyền quản trị." }, { status: error.status, headers });
     if (error instanceof SyntaxError) return invalid("JSON không hợp lệ.");
     return NextResponse.json({ message: "Chưa thể hoàn tất thao tác quản trị." }, { status: 503, headers });
   }

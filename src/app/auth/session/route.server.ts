@@ -13,10 +13,10 @@ function authFailure(error: { code?: string; status?: number }, action: "signup"
   const code = error.code && /^[a-z_]{1,64}$/.test(error.code) ? error.code : "unknown";
   console.warn("AUTH_REQUEST_FAILED", { action, code, status: error.status });
   if (error.status === 429 || code === "over_email_send_rate_limit" || code === "over_request_rate_limit") {
-    return reply({ message: "Dịch vụ đã giới hạn số lần thử hoặc gửi email. Vui lòng chờ rồi thử lại, không bấm liên tục." }, 429);
+    return reply({ message: "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau." }, 429);
   }
   if (code === "email_address_not_authorized") {
-    return reply({ message: "Dịch vụ email chưa cho phép gửi thư xác nhận tới địa chỉ này. Người quản trị cần cấu hình SMTP trước khi đăng ký." }, 503);
+    return reply({ message: "Chưa thể gửi thư xác nhận đến địa chỉ này. Vui lòng liên hệ nhà hàng." }, 503);
   }
   if (!error.status || error.status >= 500) {
     return reply({ message: "Dịch vụ tài khoản tạm thời chưa khả dụng. Vui lòng thử lại sau." }, 503);
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== getApplicationOrigin(request) || !request.headers.get("content-type")?.startsWith("application/json")) {
     return reply({ message: "Yêu cầu không hợp lệ." }, 403);
   }
-  if (!getSupabaseConfig()) return reply({ message: "Đăng nhập chưa được cấu hình trên máy chủ này." }, 503);
+  if (!getSupabaseConfig()) return reply({ message: "Tạm thời chưa thể đăng nhập." }, 503);
   try {
     const text = await request.text();
     if (text.length > 8192) return reply({ message: "Dữ liệu quá dài." }, 413);
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       if (error) return authFailure(error, "signup");
       if (data.session) {
         await supabase.auth.signOut({ scope: "local" });
-        return reply({ message: "Máy chủ cần bật xác nhận email trước khi sử dụng đăng ký." }, 503);
+        return reply({ message: "Tạm thời chưa thể đăng ký. Vui lòng thử lại sau." }, 503);
       }
       // Do not reveal whether an email already exists; signup cannot assign a role.
       return reply({ message: "Nếu email có thể đăng ký, bạn sẽ nhận được thư xác nhận. Vui lòng kiểm tra hộp thư và thư rác." });

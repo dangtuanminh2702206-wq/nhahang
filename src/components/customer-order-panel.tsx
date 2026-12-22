@@ -58,17 +58,17 @@ function CustomerOrderDraft({ bookingId, bookingStatus, initialOrder, catalogue,
     finally { setBusy(false); }
   }
 
-  if (!enabled) return <section className="order-section" aria-labelledby="order-title"><p className="eyebrow">Đặt món tại bàn</p><h2 id="order-title">Đặt món online đang chờ mở.</h2><p className="small-note">Booking vẫn hoạt động bình thường. Module đặt món sẽ mở sau khi migration và kiểm thử dữ liệu live hoàn tất.</p></section>;
-  if (!["confirmed", "checked_in"].includes(bookingStatus) && !order) return <section className="order-section" aria-labelledby="order-title"><p className="eyebrow">Đặt món tại bàn</p><h2 id="order-title">Chờ nhà hàng xác nhận booking.</h2><p className="small-note">Bạn có thể gửi món sau khi booking được xác nhận.</p></section>;
+  if (!enabled) return <section className="order-section" aria-labelledby="order-title"><p className="eyebrow">Đặt món tại bàn</p><h2 id="order-title">Tạm ngừng nhận đặt món trực tuyến.</h2></section>;
+  if (!["confirmed", "checked_in"].includes(bookingStatus) && !order) return <section className="order-section" aria-labelledby="order-title"><p className="eyebrow">Đặt món tại bàn</p><h2 id="order-title">{bookingStatus === "pending" ? "Bạn có thể chọn món khi nhà hàng xác nhận bàn." : "Bàn này đã ngừng nhận món."}</h2></section>;
 
   return <section className="order-section" aria-labelledby="order-title">
-    <div className="booking-section-heading"><div><p className="eyebrow">Đặt món tại bàn</p><h2 id="order-title">Chọn món trước giờ dùng bữa.</h2></div><p className="section-note">Nhập số lượng cho từng món. Đặt về 0 để bỏ món đã chọn.</p></div>
+    <div className="booking-section-heading"><div><h2 id="order-title">{order ? "Món đã đặt" : "Chọn món"}</h2></div></div>
     {order && <div className="order-status-line"><span>Trạng thái: <strong className={`status status-${order.status}`}>{orderStatusLabel(order.status)}</strong></span><span>Tổng dự kiến: <strong>{formatVnd(order.total_amount)}</strong></span></div>}
     {order && <ul className="order-line-list" aria-label="Món đã gửi">{order.items.map((item) => <li key={item.id}><span>{item.quantity} × {item.item_name}<small>{formatVnd(item.unit_price)} / {item.item_type === "combo" ? "combo" : menuUnits.get(item.item_code) ?? "món"}</small></span><strong>{formatVnd(item.line_total)}</strong></li>)}</ul>}
     {order && <ol className="order-history" aria-label="Lịch sử đơn món">{order.history.map((event) => <li key={event.id}><span>{orderStatusLabel(event.to_status)}</span>{event.reason && <small>{event.reason}</small>}</li>)}</ol>}
     {(canCreate || editable) && <fieldset className="order-catalogue" disabled={busy}>
       <legend>{editable ? "Cập nhật đơn đang chờ" : "Chọn món và combo"}</legend>
-      {editable && <p className="small-note">Nếu đơn được cập nhật ở nơi khác, form sẽ tải lại số lượng mới nhất. Hãy kiểm tra lại trước khi lưu.</p>}
+
       <label className="grid gap-1">Tìm món hoặc combo
         <input type="search" className="w-full min-w-0 border p-3" value={query}
           placeholder="Nhập tên món" onChange={event => setQuery(event.target.value)} />
@@ -84,7 +84,7 @@ function CustomerOrderDraft({ bookingId, bookingStatus, initialOrder, catalogue,
       <button className="button button-primary" type="button" onClick={() => void submit(order ? "update" : "create")}>{busy ? "Đang gửi…" : order ? "Cập nhật đơn món" : "Gửi đơn món"}</button>
     </fieldset>}
     {enabled && order?.status === "pending" && <div className="order-cancel-panel"><button className="button button-secondary" type="button" disabled={busy} onClick={() => void submit("cancel")}>{busy ? "Đang xử lý…" : "Hủy đơn món"}</button></div>}
-    {order && ["confirmed", "preparing"].includes(order.status) && <p className="small-note">Đơn đã được nhà hàng tiếp nhận; hãy liên hệ Staff nếu cần thay đổi.</p>}
+    {order && ["confirmed", "preparing"].includes(order.status) && <p className="small-note">Để đổi món, vui lòng liên hệ nhân viên.</p>}
     <p className="order-payment-note">Thanh toán trực tiếp tại quầy nhà hàng.</p>
     <p className="order-message" role={message && !message.includes("đã") ? "alert" : "status"} aria-live="polite">{message}</p>
   </section>;

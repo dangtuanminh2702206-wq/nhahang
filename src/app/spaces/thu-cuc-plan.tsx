@@ -20,7 +20,6 @@ export function ThuCucPlan({ initialCode, booking = false }: { initialCode?: str
   return (
     <section className={styles.section} aria-labelledby="thu-cuc-plan-title">
       <h2 id="thu-cuc-plan-title">Sơ đồ bàn Thu Cúc</h2>
-      <p id="thu-cuc-plan-note">Mã bàn dùng để tham chiếu vị trí trên ảnh. Gọi nhà hàng để xác nhận bàn và giờ đến.</p>
 
       <div className={styles.switcher} role="group" aria-label="Chọn mặt bằng">
         {[{ key: "overview", label: "Tổng thể" }, ...thuCucPlans].map(item => (
@@ -38,7 +37,7 @@ export function ThuCucPlan({ initialCode, booking = false }: { initialCode?: str
         ))}
       </div>
 
-      <div className={styles.map} role="region" aria-label={plan?.label ?? "Tổng thể nhà hàng"} aria-describedby="thu-cuc-plan-note">
+      <div className={styles.map} role="region" aria-label={plan?.label ?? "Tổng thể nhà hàng"}>
         <Image src={imageBase + picture.image} alt={picture.alt} width={1400} height={788} unoptimized />
         {plan?.tables.map(item => (
           <button
@@ -65,13 +64,13 @@ export function ThuCucPlan({ initialCode, booking = false }: { initialCode?: str
         </div>
       )}
       <p className={styles.selection} role="status">
-        {table ? `Bàn ${table.code} · ${table.seats} chỗ · ${plan?.label}` : plan ? `${plan.tables.length} bàn trên mặt bằng` : "Chọn một mặt bằng để xem vị trí bàn."}
+        {table ? `Bàn ${table.code} · ${table.seats} chỗ · ${plan?.label}` : plan ? `${plan.tables.length} bàn trên mặt bằng` : "Chọn khu vực để xem bàn."}
       </p>
       {table && (booking
         ? <div className={styles.switcher}>
             <a className="button button-primary" href={`tel:${siteConfig.hotline.replaceAll(" ", "")}`}>Gọi hỏi bàn {table.code}</a>
           </div>
-        : <Link className="button button-primary" href={`/reservation?ban=${table.code}#thu-cuc-plan-title`}>Liên hệ hỏi bàn {table.code}</Link>)}
+        : <Link className="button button-primary" href={`/reservation?ban=${table.code}#thu-cuc-plan-title`}>Chọn bàn {table.code}</Link>)}
     </section>
   );
 }

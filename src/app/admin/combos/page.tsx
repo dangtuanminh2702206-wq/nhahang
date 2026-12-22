@@ -10,11 +10,11 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {title:"Quản lý combo",robots:{index:false,follow:false}};
 export default async function ComboAdminPage() {
-  if(process.env.NEXT_PUBLIC_STATIC_DEMO==="true") return <section className="section"><div className="site-container"><h1>Quản lý combo trên bản Vercel.</h1><p>Pages chỉ hiển thị catalogue snapshot.</p><Link href="/">Về trang chính</Link></div></section>;
+  if(process.env.NEXT_PUBLIC_STATIC_DEMO==="true") return <section className="section"><div className="site-container"><h1>Quản lý combo chỉ có trên website chính thức.</h1><Link href="/">Về trang chính</Link></div></section>;
   await connection();
   try {await requireRole(["admin"]);} catch(error) {
     if(error instanceof IdentityError && error.status===401) redirect("/login");
-    return <section className="section"><div className="site-container"><h1>Chưa thể truy cập quản lý combo.</h1><p role="alert">Cần phiên Admin active và kết nối dịch vụ tài khoản.</p></div></section>;
+    return <section className="section"><div className="site-container"><h1>Chưa thể truy cập quản lý combo.</h1><p role="alert">Vui lòng đăng nhập bằng tài khoản quản trị.</p></div></section>;
   }
   let snapshot: {combos:ComboRecord[];menuOptions:{code:string;name:string}[]} | null = null;
   const enabled = liveCombosEnabled();
@@ -26,6 +26,6 @@ export default async function ComboAdminPage() {
       snapshot={combos:(combos.data as ComboRecord[]).map(row=>({...row,price:Number(row.price)})),menuOptions:menu.data};
     } catch {snapshot=null;}
   }
-  const content = !enabled ? <p role="status">Combo live chưa được bật. Cần kiểm thử migration và xác minh khôi phục trước khi bật trên môi trường này.</p> : snapshot ? <ComboAdmin {...snapshot} /> : <p className="booking-error" role="alert">Chưa thể tải catalogue combo live. Không dùng snapshot để sửa dữ liệu; kiểm tra migration và thử lại.</p>;
-  return <section className="section"><div className="site-container admin-container"><p className="eyebrow">Admin management</p><h1>Quản lý combo.</h1><p className="lead">Chỉnh sửa có lý do, kiểm tra phiên bản và audit. Ẩn combo thay vì xóa lịch sử.</p><Link className="text-link" href="/admin">Về quản trị hệ thống</Link>{content}</div></section>;
+  const content = !enabled ? <p role="status">Tạm ngừng quản lý combo.</p> : snapshot ? <ComboAdmin {...snapshot} /> : <p className="booking-error" role="alert">Chưa tải được danh sách combo. Vui lòng thử lại.</p>;
+  return <section className="section"><div className="site-container admin-container"><p className="eyebrow">Quản trị</p><h1>Quản lý combo.</h1><Link className="text-link" href="/admin">Về quản trị hệ thống</Link>{content}</div></section>;
 }
