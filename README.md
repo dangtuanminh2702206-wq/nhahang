@@ -1,149 +1,93 @@
 # Nhà hàng sinh thái Thu Cúc
 
-Bản chính có sơ đồ 30 bàn, đặt bàn, đặt món trước và công cụ vận hành cho Staff và Admin. Khách thanh toán trực tiếp tại quầy.
+**Đặt bàn theo sơ đồ và đặt món trước tại Hưng Yên**
 
-- [Mở website Thu Cúc](https://thu-cuc-restaurant.vercel.app/)
-- [Hướng dẫn bàn giao vận hành Thu Cúc](docs/thu-cuc-handover.md)
-- [Kết quả nghiệm thu Thu Cúc](docs/thu-cuc-menu.md)
+[Trang chủ](https://thu-cuc-restaurant.vercel.app/) · [Xem sơ đồ bàn](https://thu-cuc-restaurant.vercel.app/spaces) · [Thực đơn](https://thu-cuc-restaurant.vercel.app/menu) · [Đặt bàn](https://thu-cuc-restaurant.vercel.app/reservation)
 
-## Hồ sơ nền tảng Mộc Vị
+Khách muốn biết mình sẽ ngồi ở đâu và có thể gọi món trước khi đến quán. Website cho phép khách chọn đúng mã bàn trên sơ đồ, kiểm tra lịch theo giờ và gửi yêu cầu. Sau khi nhân viên xác nhận bàn, khách có thể đặt món để nhà hàng chủ động chuẩn bị. Khách thanh toán tại quầy.
 
-Các phần dưới đây lưu tài liệu của phiên bản đồ án Mộc Vị, nền tảng trước khi chuyển danh mục và giao diện sang Thu Cúc.
+[![Sơ đồ tổng thể nhà hàng Thu Cúc với khu chòi ven sông, sàn gỗ và nhà kính](public/thu-cuc-plans/tong-the.webp)](https://thu-cuc-restaurant.vercel.app/spaces)
 
-Website quản lý và đặt bàn trực tuyến cho một nhà hàng, được phát triển trong
-đồ án môn Kỹ thuật phần mềm ứng dụng. Bản Vercel hiện có public UI, Identity,
-booking, Customer, Staff, Admin và đặt món/combo. Nhật ký cũ được tách khỏi
-hướng dẫn hiện hành. Trạng thái mở rộng được theo dõi tại
-[completion-backlog.md](docs/completion-backlog.md).
+## Không gian và quy trình phục vụ
 
-Nhóm mở rộng combo đã có code/migration, đã bật live sau rollout database và đã
-nghiệm thu Admin create/update/hide trên production trong phạm vi QA. Bốn combo
-canonical vẫn được bảo toàn; combo QA được archive/inactive sau kiểm thử. Công cụ
-backup mã hóa/restore local được mô tả ở [operations-runbook.md](docs/operations-runbook.md);
-đã có backup production mã hóa và kiểm chứng archive, nhưng chưa nghiệm thu
-restore cô lập, off-site/key recovery hoặc disaster recovery. Đây là giới hạn
-vận hành được ghi nhận, không phải tính năng bắt buộc của phạm vi môn học đã chốt.
+Sơ đồ gồm **30 bàn trên 4 mặt bằng**. Khu Sàn gỗ có hai mặt bằng với mã bàn liên tiếp. Theo bố trí khảo sát, mỗi bàn có 6 chỗ.
 
-## Phạm vi sản phẩm
+| Khu vực | Mã bàn | Số bàn |
+| --- | --- | ---: |
+| Chòi ven sông | C01–C06 | 6 |
+| Sàn gỗ, nền gạch | S01–S12 | 12 |
+| Sàn gỗ, nền gỗ | S13–S18 | 6 |
+| Nhà kính | N01–N06 | 6 |
 
-Hệ thống phục vụ bốn vai trò: Guest, Customer, Staff và Admin. Luồng
-nghiệp vụ chính đi từ tìm bàn, tạo booking, xác nhận, nhận khách đến hoàn thành
-lượt phục vụ. Customer đặt món lẻ/combo theo booking đã xác nhận hoặc check-in;
-Staff xử lý đơn, server lưu snapshot và tính tổng dự kiến. Thanh toán trực tiếp
-tại quầy. Thanh toán online, hóa đơn điện tử, kho, nhiều chi nhánh và báo cáo
-tài chính chuyên sâu nằm ngoài phạm vi đồ án.
+1. **Tìm bàn.** Khách chọn ngày, giờ và số người. Hệ thống đối chiếu sức chứa, giờ phục vụ và các lượt đặt đang giữ chỗ.
+2. **Đặt bàn.** Khách đăng nhập và gửi yêu cầu cho một bàn. Hệ thống kiểm tra lại lịch trước khi lưu. Nhân viên xác nhận hoặc từ chối yêu cầu.
+3. **Đặt món.** Khách chọn món lẻ hoặc mâm, xem tổng tiền dự kiến và có thể sửa hoặc hủy đơn đang chờ. Hệ thống lưu đơn giá tại thời điểm đặt.
+4. **Phục vụ.** Nhân viên theo dõi món, nhận khách, hoàn tất lượt phục vụ và xác nhận đã dọn bàn. Quản trị viên quản lý bàn, thực đơn, giá, tài khoản và nhật ký thay đổi.
 
-Trạng thái hiện hành và bộ bàn giao môn học: [academic-handover.md](docs/academic-handover.md).
-Baseline: 3 tầng, 22 bàn, 92 chỗ cấu hình, 30 món, 4 combo, 50 ảnh canonical.
-Combo CRUD và đặt món đã bật/kiểm thử production. Recovery email và rotation QA
-đã được operator xác nhận; luồng Customer A/B → booking → order → Staff đạt qua
-HTTP và SQL read-back. Các kết quả browser được ghi riêng, không suy từ API.
+## Cấu trúc và công nghệ
 
-Ba sơ đồ bàn PNG theo tầng được thêm ngoài bộ 50 ảnh WebP canonical. Người dùng
-có thể chọn hotspot; mã bàn và sức chứa vẫn lấy từ catalogue, không suy từ ảnh.
-Liên kết bàn mở form với tầng/bàn được chọn sẵn; chỉ bước kiểm tra khả dụng/gửi
-yêu cầu mới gọi nghiệp vụ. Pages vẫn là demo tĩnh và không tạo booking.
+Ứng dụng dùng **Next.js và TypeScript** cho cả giao diện và API. **Supabase Auth** xác thực tài khoản. **PostgreSQL** lưu dữ liệu, kiểm tra lịch trùng và tính tiền món. **Vercel** triển khai ứng dụng từ GitHub.
 
-## Admin xóa lịch sử đặt bàn
+| Thành phần | Mã nguồn |
+| --- | --- |
+| Giao diện React và Tailwind CSS | [Các trang](src/app) · [Thành phần giao diện](src/components) |
+| Sơ đồ tương tác | [Mã bàn và tọa độ](src/data/thu-cuc-plans.ts) · [Cách chọn bàn](src/components/thu-cuc-booking-map.tsx) |
+| API Next.js | [Tìm bàn](src/app/api/availability/route.server.ts) · [Đặt bàn](src/app/api/bookings/route.server.ts) · [Đặt món](src/app/api/orders/route.server.ts) |
+| Xác thực và phân quyền | [Kiểm tra tài khoản và vai trò](src/lib/identity.ts) |
+| Cơ sở dữ liệu | [Các tệp SQL](supabase/migrations) · [Quy tắc chống trùng bàn](supabase/migrations/202609300001_foundation.sql#L131) |
+| Kiểm thử | [Kịch bản kiểm thử](scripts) · [Quy trình GitHub Actions](.github/workflows/ci.yml) |
 
-Trong `/admin` → **Lịch sử đặt bàn**, chọn khoảng ngày báo cáo, chọn từng booking,
-nhập nguyên mã booking và lý do rồi xác nhận. Xóa vĩnh viễn cả đơn món, chi tiết,
-lịch sử và thông báo liên quan; không có hoàn tác trên website. Audit và retry
-receipts được giữ. Server chỉ cho Admin active xóa booking terminal đã qua giờ
-kết thúc, không còn đơn món đang xử lý; snapshot cũ bị từ chối.
+## Chạy trên máy cá nhân
 
-Migration `202610040001_admin_booking_deletion.sql` đã áp production ngày
-04/10/2026 sau khi operator duyệt; RPC/grants được đối chiếu đúng source.
-Không có dữ liệu production nào được xóa trong nhiệm vụ triển khai này.
-
-## Tech stack
-
-- Next.js App Router
-- TypeScript strict
-- Tailwind CSS
-- ESLint với cấu hình Core Web Vitals và TypeScript
-- Supabase PostgreSQL và Auth; ảnh hiện dùng asset local, không cần Storage upload
-- Vercel cho triển khai
-
-## Yêu cầu môi trường
-
-- Node.js 20.9 trở lên
-- pnpm 11.25 trở lên
-
-## Cài đặt và chạy local
+Dùng **Git**, **Node.js 24** và **pnpm 11.25.0** để đồng bộ với môi trường kiểm thử của dự án.
 
 ```bash
-pnpm install
-Copy-Item .env.example .env.local
+git clone https://github.com/dangtuanminh2702206-wq/nhahang.git
+cd nhahang
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Mở `http://localhost:3000` trong trình duyệt.
+Mở [localhost:3000](http://localhost:3000). Khi chưa cấu hình Supabase, bạn có thể xem thực đơn, thử chọn bàn trên sơ đồ và xem tóm tắt đặt bàn bằng dữ liệu mẫu.
 
-Trên macOS hoặc Linux, thay lệnh sao chép biến môi trường bằng:
+### Chạy với dữ liệu thử
+
+Đăng nhập và các thao tác ghi cần một môi trường Supabase thử nghiệm có tài khoản, bảng và dữ liệu Thu Cúc phù hợp. Dùng [mẫu biến môi trường](.env.example) để tạo `.env.local`, đặt địa chỉ ứng dụng, URL Supabase và khóa công khai của môi trường thử. Các thao tác ghi có điều kiện kích hoạt riêng trong [đặt bàn](src/lib/booking.ts) và [đặt món](src/lib/order.ts). Giữ khóa bí mật và thông tin kết nối riêng ngoài Git.
+
+Xem [hướng dẫn kiểm thử cơ sở dữ liệu](docs/database-testing.md) và [kịch bản ca làm việc Thu Cúc](docs/thu-cuc-menu.md) để chuẩn bị dữ liệu cô lập.
+
+## Kiểm tra mã nguồn
 
 ```bash
-cp .env.example .env.local
-```
-
-## Các lệnh kiểm tra
-
-```bash
-pnpm lint
 pnpm typecheck
-pnpm build
-pnpm start
+pnpm lint
+node scripts/test-thu-cuc-menu.mjs
+pnpm test:ui-regression
+pnpm test:order
 ```
 
-Kiểm thử database riêng: `pnpm test:db`. Cần PostgreSQL local và biến môi trường
-`TEST_DATABASE_URL` trỏ tới database trống tên `mocvi_test_*`. Script không tự đọc
-`.env.local`, không kết nối remote và không được chạy trên Supabase đang sử dụng.
-Xem [hướng dẫn và kết quả kiểm thử](docs/database-testing.md).
+Để chạy `pnpm test:db`, đặt `TEST_DATABASE_URL` trỏ tới một cơ sở dữ liệu PostgreSQL trống trên máy, có tên bắt đầu bằng `mocvi_test_`. Tên này được giữ từ phiên bản nguyên mẫu để bộ kiểm thử nhận diện đúng cơ sở dữ liệu thử.
 
-## Biến môi trường
+## Nhóm thực hiện
 
-`.env.example` mô tả các biến cấu hình. Không commit `.env.local` hoặc bất kỳ
-khóa bí mật nào. Vercel production đã chạy Supabase Auth/database và combo/order;
-local phải cấu hình đúng project theo mục đích kiểm thử. Resend chưa tích hợp.
+**Bài tập lớn Kỹ thuật phần mềm ứng dụng (ET3260)** · Lớp 173819
 
-## Kiến trúc
+Trường Điện – Điện tử, Đại học Bách khoa Hà Nội
 
-Quyết định kiến trúc và cấu trúc module hiện hành được ghi tại
-[`docs/architecture.md`](docs/architecture.md).
+Giảng viên hướng dẫn **Phạm Doãn Tĩnh**
 
-## Bản xem thử trên GitHub Pages
+| STT | Thành viên |
+| ---: | --- |
+| 1 | Nguyễn Hoàng Dương |
+| 2 | Hoàng Minh Đức |
+| 3 | Đặng Tuấn Minh |
+| 4 | Vương Toàn Tới |
+| 5 | Nguyễn Tiến Đạt |
+| 6 | Nguyễn Mai Thanh Tùng |
 
-Workflow `.github/workflows/pages.yml` xuất bản giao diện public từ nhánh
-`codex/restaurant-booking-platform`. Repository cần bật Settings → Pages →
-Source: GitHub Actions. Website demo public:
-[Mở Mộc Vị Restaurant](https://dangtuanminh2702206-wq.github.io/nhahang/).
+## Tài liệu
 
-Đây chỉ là bản demo giao diện: chưa đăng nhập, đặt bàn hoặc vận hành nhà hàng.
-Chế độ export được bật riêng bằng `GITHUB_PAGES=true`, dùng prefix `/nhahang`,
-thư mục xuất `.next-pages`
-và ảnh WebP gốc. Build thông thường/local/Vercel vẫn giữ chế độ Next.js server
-và tối ưu ảnh mặc định. Không đưa biến bí mật hoặc kết nối database vào Pages.
-
-## Tài liệu bàn giao và nghiệm thu
-
-- [Bộ bàn giao môn học: use case, ERD, test matrix, demo và minh chứng](docs/academic-handover.md)
-- [Hướng dẫn sử dụng hiện hành](docs/user-guide.md)
-- [Kiến trúc hiện hành](docs/architecture.md)
-- [Schema, data dictionary và policy](docs/database.md)
-- [Kết quả kiểm thử theo môi trường và loại bằng chứng](docs/database-testing.md)
-- [Baseline không gian/bàn](docs/restaurant-world.md), [món/combo](docs/menu-canonical.md), [asset](docs/asset-integration-status.md)
-- [Nhật ký kiến trúc/triển khai theo thời điểm](docs/architecture-history.md)
-
-Bộ CI chạy contract/regression, SQL integration trên PostgreSQL cô lập, typecheck,
-lint, normal build, HTTP smoke, Pages export và Chrome headless smoke cho form
-hydrate/query/hotspot tại các breakpoint. 86 nhóm SQL gần nhất đạt; số lượng
-và bằng chứng production/browser mới nhất ghi trong tài liệu testing. Không dùng
-kết quả build để chứng nhận quyền RLS/JWT. Nhóm bổ sung thông tin lớp, thành viên
-và phân công theo mẫu giảng viên trước khi nộp.
-
-Diễn tập browser ngày 04/10 đã đạt tạo/xác nhận booking, gửi/sửa đơn món+combo,
-Staff xử lý tới served và cleanup. Check-in/complete/dọn bàn đạt trên walk-in QA
-riêng trong giờ phục vụ; kịch bản demo một booking liên tục cần chuẩn bị đúng giờ.
-
-Backlog mở rộng thương mại được giữ tại completion-backlog.md để tham khảo,
-không phải danh sách tính năng bắt buộc của đồ án đã chốt.
+- [Hướng dẫn vận hành và bàn giao Thu Cúc](docs/thu-cuc-handover.md)
+- [Thực đơn, dữ liệu khảo sát và kết quả nghiệm thu](docs/thu-cuc-menu.md)
+- [Lịch sử kiểm thử tự động trên GitHub Actions](https://github.com/dangtuanminh2702206-wq/nhahang/actions/workflows/ci.yml)
+- [Hồ sơ nguyên mẫu Mộc Vị và lịch sử phát triển](https://github.com/dangtuanminh2702206-wq/nhahang/blob/9804ce5d6e25a9530c353687a42cd9beb1ab8d1d/README.md#hồ-sơ-nền-tảng-mộc-vị)
