@@ -96,7 +96,9 @@ await renderOrder().find(n => n.type === 'button' && n.props.children === 'Gửi
 assert.deepEqual(payload.items, [{ kind: 'dish', code: 'MV-TC-LA02', quantity: 2 }], 'Search keeps selected quantities');
 
 const reservation = harness();
+const schedule = await load('src/lib/reservation-options.ts');
 const preview = await load('src/components/reservation-preview.tsx', { ...reservation.modules, '@/components/floor-plan': { FloorPlan: 'FloorPlan' },
+  '@/lib/reservation-options': schedule, '@/config/site': await load('src/config/site.ts'),
   '@/components/thu-cuc-booking-map': { ThuCucBookingMap: 'ThuCucBookingMap' }, '@/components/reservation-query-selection': { ReservationQuerySelection: 'QuerySelection' }, '@/data/restaurant': data, '@/lib/floor-label': label });
 const liveFloors = data.restaurantFloors.map(f => ({ ...f, name: `Tầng ${f.level} · ${f.name}` }));
 const liveTree = preview.ReservationPreview({ demo: false, mutationsEnabled: true, floors: liveFloors });
@@ -107,4 +109,30 @@ assert.equal(nodes(liveTree).find(n => n.type === 'input' && n.props.name === 'n
 assert.equal(nodes(liveTree).find(n => n.type === 'option' && n.props.value === 'floor-1').props.children, 'Tầng 1 · Mộc Gia');
 reservation.unmount();
 assert(JSON.stringify(preview.ReservationPreview({ demo: true })).includes('Dữ liệu thử'), 'Pages must retain demo distinction');
+reservation.unmount();
+const policy = { max_guests: 8, duration_minutes: 120, buffer_minutes: 15, min_notice_minutes: 30, max_advance_days: 3 };
+const hours = Array.from({length: 7}, (_, weekday) => ({ weekday, opens_at: '10:00:00', closes_at: '22:00:00' }));
+const now = Date.parse('2027-01-02T17:45:00+07:00');
+const options = schedule.reservationOptions(policy, hours, ['2027-01-03'], now);
+assert.deepEqual([...schedule.bookingTimes('2027-01-02', options)], ['19:00']);
+assert.equal(schedule.bookingTimes('2027-01-05', options).at(-1), '16:00');
+assert.equal(schedule.bookingTimes('2027-01-06', options).length, 0);
+assert.equal(schedule.localDate(Date.parse('2027-01-02T18:00Z')), '2027-01-03');
+const later = schedule.reservationOptions(policy, [{weekday: 0, opens_at:'18:00', closes_at:'22:15'}], [], now);
+assert.equal(schedule.bookingTimes('2027-01-03', later).at(-1), '20:00');
+const renderBooking = (config = options) => {
+  reservation.reset();
+  return nodes(preview.ReservationPreview({ demo:false, mutationsEnabled:true, floors:layouts.thuCucReservationAreas, options:config }));
+};
+const control = (id, config) => renderBooking(config).find(n => n.props.id === 'preview-' + id);
+assert.equal(nodes(control('guests')).filter(n => n.type === 'option').length, 6);
+assert.equal(nodes(control('guests', {...options, maxGuests:4})).filter(n => n.type === 'option').length, 4);
+assert(!JSON.stringify(control('time')).includes('20:00'));
+assert(renderBooking().some(n => n.props.href === 'tel:0988178118'));
+control('date').props.onChange({target:{value:'2027-01-03'}});
+assert.equal(control('time').props.disabled, true);
+assert.equal(renderBooking().find(n => n.props.children === 'Kiểm tra bàn').props.disabled, true);
+control('date').props.onChange({target:{value:'2027-01-04'}});
+assert.equal(control('time').props.value, '18:00');
+console.log('PASS Thu Cuc capacity, group hotline, service window, closing buffer, closure, notice and advance limits.');
 console.log('PASS synthetic UI regressions: Staff live capacity/description/active/empty; version-keyed order draft; live/demo copy and floor labels. NOT browser/JWT/SQL integration.');

@@ -32,7 +32,7 @@ export default async function ReservationPage() {
       </section>
       <div className="site-container">
         {canBook || local ? (
-          <ReservationPreview floors={liveAreas ?? thuCucReservationAreas} demo={!liveAreas} mutationsEnabled={canBook} />
+          <ReservationPreview floors={liveAreas?.areas ?? thuCucReservationAreas} options={liveAreas?.options} demo={!liveAreas} mutationsEnabled={canBook} />
         ) : (
           <Suspense fallback={<p>Đang tải sơ đồ bàn.</p>}><ReservationPlan /></Suspense>
         )}

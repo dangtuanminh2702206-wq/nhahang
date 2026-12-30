@@ -8,14 +8,21 @@ import { ThuCucBookingMap } from "@/components/thu-cuc-booking-map";
 import Link from "next/link";
 import type { AvailableTable } from "@/lib/booking-input";
 import { floorLabel } from "@/lib/floor-label";
+import { siteConfig } from "@/config/site";
+import { bookingTimes, localDate, type ReservationOptions } from "@/lib/reservation-options";
 
-export function ReservationPreview({ demo = true, mutationsEnabled = false, floors = canonicalFloors }: { demo?: boolean; mutationsEnabled?: boolean; floors?: readonly ReservationArea[] }) {
+export function ReservationPreview({ demo = true, mutationsEnabled = false, floors = canonicalFloors, options }: {
+  demo?: boolean; mutationsEnabled?: boolean; floors?: readonly ReservationArea[]; options?: ReservationOptions;
+}) {
   const restaurantFloors = floors;
   const [floorSlug, setFloorSlug] = useState<string>(restaurantFloors[0].slug);
   const [tableCode, setTableCode] = useState<string>(restaurantFloors[0].tables[0].code);
   const [date, setDate] = useState("");
-  const [time, setTime] = useState("18:00");
-  const [guests, setGuests] = useState("2");
+  const [preferredTime, setTime] = useState("18:00");
+  const times = bookingTimes(date, options);
+  const time = times.includes(preferredTime) ? preferredTime : (times[0] ?? "");
+  const maxGuests = Math.min(options?.maxGuests ?? 8, Math.max(...floors.flatMap(f => f.tables.map(t => t.capacity))));
+  const [guests, setGuests] = useState(String(Math.min(2, maxGuests)));
   const [confirmed, setConfirmed] = useState(false);
   const [available, setAvailable] = useState<AvailableTable[] | null>(null);
   const [pending, setPending] = useState(false);
@@ -101,10 +108,18 @@ export function ReservationPreview({ demo = true, mutationsEnabled = false, floo
     <form ref={formRef} method="post" action="/api/bookings" className="reservation-form" onSubmit={(event) => { event.preventDefault(); if (!demo) void submitBooking(); }} autoComplete="off" aria-busy={pending} onChange={() => { setConfirmed(false); setCreated(false); requestKey.current = null; }}>
       <Suspense fallback={null}><ReservationQuerySelection floors={restaurantFloors} onSelect={applyQuerySelection} /></Suspense>
       <fieldset disabled={pending}><legend><span>01</span> Thời gian & số khách</legend><div className="form-grid" onChange={invalidate}>
-        <label htmlFor="preview-date">Ngày<input id="preview-date" type="date" required value={date} onChange={(event) => setDate(event.target.value)} /></label>
-        <label htmlFor="preview-time">Giờ<select id="preview-time" value={time} onChange={(event) => setTime(event.target.value)}>{["10:00", "12:00", "14:00", "16:00", "18:00", "19:00", "20:00"].map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label htmlFor="preview-guests">Số khách<select id="preview-guests" value={guests} onChange={(event) => setGuests(event.target.value)}>{[1,2,3,4,5,6,7,8].map((item) => <option key={item} value={item}>{item} người</option>)}</select></label>
-      </div>{!demo && <button type="button" className="button button-secondary" onClick={() => void findTables()} disabled={pending}>{pending ? "Đang xử lý…" : "Kiểm tra bàn"}</button>}</fieldset>
+        <label htmlFor="preview-date">Ngày<input id="preview-date" type="date" required min={options && localDate(options.earliest)} max={options && localDate(options.latest)} value={date} onChange={(event) => setDate(event.target.value)} /></label>
+        <label htmlFor="preview-time">Giờ<select id="preview-time" value={time} disabled={!time} onChange={(event) => setTime(event.target.value)}>
+          {!time && <option value="">Không có giờ phù hợp</option>}
+          {times.map(item => <option key={item}>{item}</option>)}
+        </select></label>
+        <label htmlFor="preview-guests">Số khách<select id="preview-guests" value={guests} onChange={(event) => setGuests(event.target.value)}>
+          {Array.from({ length: maxGuests }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1} người</option>)}
+        </select></label>
+      </div>
+      {!time && <p role="status">Vui lòng chọn ngày khác.</p>}
+      {!demo && <p className="small-note">Đoàn trên {maxGuests} khách vui lòng <a className="text-link" href={`tel:${siteConfig.hotline.replaceAll(" ", "")}`}>gọi {siteConfig.hotline}</a> để được sắp xếp bàn.</p>}
+      {!demo && <button type="button" className="button button-secondary" onClick={() => void findTables()} disabled={pending || !time}>{pending ? "Đang xử lý…" : "Kiểm tra bàn"}</button>}</fieldset>
       {!demo && <div ref={summaryRef} tabIndex={-1} role={failed ? "alert" : "status"} className={message ? "preview-confirmation" : ""}>{message && <p>{message}</p>}{created && createdBookingId && <Link className="text-link" href={`/my-bookings/${createdBookingId}`}>Xem chi tiết đặt bàn</Link>}{failed && !date && message && <a href="#preview-date">Chọn ngày đặt bàn</a>}{needsLogin && <Link href="/login">Đăng nhập</Link>}</div>}
       <fieldset disabled={pending} aria-describedby={demo ? "sample-plan-note" : undefined}>
         <legend><span>02</span> Không gian & bàn</legend>
